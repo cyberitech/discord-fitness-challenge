@@ -191,6 +191,120 @@ def crossings_for_submission(submission_id: int) -> list[dict]:
         conn.close()
 
 
+def find_member_checkin_by_message(message_id: str, user_id: str) -> dict | None:
+    """The bingo check-in this member posted as Discord message ``message_id``, or None."""
+    conn = dao.connect()
+    try:
+        row = conn.execute(
+            "SELECT * FROM submissions WHERE message_id = ? AND discord_user_id = ? "
+            "AND json_extract(extracted_stats, '$.bingo') = 1 ORDER BY id LIMIT 1",
+            (message_id, user_id),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def member_checkins(event_id: int, user_id: str) -> list[dict]:
+    """All of a member's bingo check-ins for an event, oldest first."""
+    conn = dao.connect()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM submissions WHERE event_id = ? AND discord_user_id = ? "
+            "AND json_extract(extracted_stats, '$.bingo') = 1 ORDER BY posted_at, id",
+            (event_id, user_id),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def crossings_for_submissions(submission_ids: list[int]) -> list[dict]:
+    """Crossings made by any of these check-ins, with their full provenance."""
+    if not submission_ids:
+        return []
+    placeholders = ",".join("?" for _ in submission_ids)
+    conn = dao.connect()
+    try:
+        rows = conn.execute(
+            "SELECT card_key, cell_index, task_id, submission_id, reason FROM bingo_crossings "
+            f"WHERE submission_id IN ({placeholders}) ORDER BY created_at, card_key, cell_index",
+            list(submission_ids),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+class SquareConflict(Exception):
+    """A swap could not be applied as a whole because the board changed underneath it."""
+
+
+def swap_squares(
+    *,
+    event_id: int,
+    user_id: str,
+    remove: list[dict],
+    add: list[dict],
+) -> list[dict]:
+    """Remove and add crossings in ONE transaction: all of it happens or none of it does.
+
+    ``remove``: ``{"card_key", "cell_index", "allowed_submission_ids"}``; a crossing is
+    only removed if it was made by one of the allowed check-ins (owner-set squares and
+    squares from other check-ins are never touched).
+    ``add``: ``{"card_key", "cell_index", "task_id", "submission_id", "reason"}``; each
+    square must still be open.
+
+    Returns the removed rows with full provenance (for undo). Raises ``SquareConflict``
+    and changes nothing if any removal or addition can't be applied.
+    """
+    conn = dao.connect()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        removed: list[dict] = []
+        for r in remove:
+            allowed = [int(i) for i in r["allowed_submission_ids"]]
+            placeholders = ",".join("?" for _ in allowed) or "NULL"
+            row = conn.execute(
+                "SELECT card_key, cell_index, task_id, submission_id, reason "
+                "FROM bingo_crossings WHERE event_id = ? AND discord_user_id = ? "
+                f"AND card_key = ? AND cell_index = ? AND submission_id IN ({placeholders})",
+                (event_id, user_id, r["card_key"], int(r["cell_index"]), *allowed),
+            ).fetchone()
+            if row is None:
+                raise SquareConflict(f"{r['card_key']}:{r['cell_index']} is no longer crossed")
+            conn.execute(
+                "DELETE FROM bingo_crossings WHERE event_id = ? AND discord_user_id = ? "
+                "AND card_key = ? AND cell_index = ?",
+                (event_id, user_id, r["card_key"], int(r["cell_index"])),
+            )
+            removed.append(dict(row))
+        for a in add:
+            cur = conn.execute(
+                "INSERT OR IGNORE INTO bingo_crossings "
+                "(event_id, discord_user_id, card_key, cell_index, task_id, submission_id, "
+                "reason) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    event_id,
+                    user_id,
+                    a["card_key"],
+                    int(a["cell_index"]),
+                    a.get("task_id"),
+                    a.get("submission_id"),
+                    a.get("reason"),
+                ),
+            )
+            if cur.rowcount == 0:
+                raise SquareConflict(f"{a['card_key']}:{a['cell_index']} is already crossed")
+        conn.commit()
+        return removed
+    except BaseException:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def find_open_clarification(clarification_message_id: str) -> dict | None:
     """The bingo submission whose clarification question is this message and is still
     awaiting an answer, or None.

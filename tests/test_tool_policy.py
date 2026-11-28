@@ -17,7 +17,7 @@ import pytest
 from strands.tools.decorator import DecoratedFunctionTool
 
 from fcb import config
-from fcb.agents import member_tools, owner, tool_policy
+from fcb.agents import member_tools, owner, self_service, tool_policy
 from fcb.agents.chat_effects import MAX_CARDS_PER_REPLY, ChatEffects, ProposedChange
 from fcb.agents.tool_policy import TOOL_POLICY, Access
 from fcb.db import dao
@@ -27,8 +27,10 @@ MEMBER = "200000000000000002"
 GUILD = "300000000000000003"
 OTHER_GUILD = "400000000000000004"
 
-# Every tool that can change data. Members must never get any of these.
+# Every tool that can change anyone's data. Members must never get any of these.
 WRITE_TOOLS = {"set_bingo_square", "set_submission_status", "set_submission_stat"}
+# Writes limited to the invoker's own squares on their reply-chain check-in.
+SELF_WRITE_TOOLS = {"correct_bingo_checkin", "undo_bingo_correction"}
 
 
 def _copy_schema(dest: Path) -> None:
@@ -83,7 +85,11 @@ def _tool_names_defined_in(module: Any) -> set[str]:
 
 
 def test_every_defined_tool_is_in_the_policy() -> None:
-    defined = _tool_names_defined_in(member_tools) | _tool_names_defined_in(owner)
+    defined = (
+        _tool_names_defined_in(member_tools)
+        | _tool_names_defined_in(owner)
+        | _tool_names_defined_in(self_service)
+    )
     assert defined, "no tools found; the source scan is broken"
     assert defined == set(TOOL_POLICY), f"unlisted or stale: {defined ^ set(TOOL_POLICY)}"
 
@@ -91,6 +97,13 @@ def test_every_defined_tool_is_in_the_policy() -> None:
 def test_member_module_defines_only_member_tools() -> None:
     for name in _tool_names_defined_in(member_tools):
         assert TOOL_POLICY[name] is Access.MEMBER, name
+
+
+def test_self_service_module_defines_only_self_tools() -> None:
+    names = _tool_names_defined_in(self_service)
+    assert names == SELF_WRITE_TOOLS
+    for name in names:
+        assert TOOL_POLICY[name] is Access.SELF, name
 
 
 def test_owner_module_defines_only_owner_tools() -> None:
@@ -106,7 +119,9 @@ def test_write_tools_are_owner_only() -> None:
 def test_built_tool_sets_match_the_policy_exactly() -> None:
     member_set = _names(tool_policy.build_chat_tools(GUILD, MEMBER, ChatEffects()))
     owner_set = _names(tool_policy.build_chat_tools(GUILD, OWNER, ChatEffects()))
-    assert set(member_set) == {n for n, a in TOOL_POLICY.items() if a is Access.MEMBER}
+    assert set(member_set) == {
+        n for n, a in TOOL_POLICY.items() if a in (Access.MEMBER, Access.SELF)
+    }
     assert set(owner_set) == set(TOOL_POLICY)
     assert len(owner_set) == len(set(owner_set)), "duplicate tool names"
     assert not WRITE_TOOLS & set(member_set)
@@ -226,7 +241,49 @@ def test_gate_stops_an_owner_tool_injected_into_a_member_agent() -> None:
     assert results and results[0]["status"] == "error"
 
 
+@pytest.mark.parametrize("name", sorted(SELF_WRITE_TOOLS))
+def test_gate_allows_self_tools_for_members(name: str, isolated: list[dict[str, Any]]) -> None:
+    event = _FakeEvent(name)
+    tool_policy.ToolGate(guild_id=GUILD, invoker_id=MEMBER).check(event)  # type: ignore[arg-type]
+    assert event.cancel_tool is False
+
+
 # --- layer 3: execution --------------------------------------------------------------
+
+
+def test_self_tools_refuse_without_a_linked_checkin(isolated: list[dict[str, Any]]) -> None:
+    """With no reply chain to the member's own check-in, nothing can change."""
+    tools = {
+        tool_policy.tool_name(t): t
+        for t in self_service.build_self_service_tools(
+            GUILD, MEMBER, ChatEffects(), anchor_submission_id=None, member_message="x"
+        )
+    }
+    for name in SELF_WRITE_TOOLS:
+        out = json.loads(tools[name](request="cross my core:1") if name.startswith("correct")
+                         else tools[name]())
+        assert out["result"] == "refused", name
+    assert all(e["category"].startswith("bingo.member_correction") for e in isolated)
+
+
+def test_self_tools_refuse_someone_elses_checkin(isolated: list[dict[str, Any]]) -> None:
+    conn = dao.connect()
+    conn.execute(
+        "INSERT INTO submissions (discord_user_id, message_id, channel_id, posted_at, status,"
+        " guild_id, extracted_stats) VALUES (?, 'm1', 'c1', '2026-11-01', 'approved', ?,"
+        " '{\"bingo\": true}')",
+        (OWNER, GUILD),
+    )
+    conn.commit()
+    conn.close()
+    tools = {
+        tool_policy.tool_name(t): t
+        for t in self_service.build_self_service_tools(
+            GUILD, MEMBER, ChatEffects(), anchor_submission_id=1, member_message="x"
+        )
+    }
+    out = json.loads(tools["correct_bingo_checkin"](request="swap it"))
+    assert out["result"] == "refused" and "isn't one of yours" in out["message"]
 
 
 def test_owner_tool_bodies_recheck_the_bound_id(monkeypatch: pytest.MonkeyPatch) -> None:

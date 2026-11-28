@@ -23,7 +23,7 @@ from discord.ext import tasks
 from PIL import Image
 from strands.types.exceptions import MaxTokensReachedException
 
-from fcb import config, runtime_config
+from fcb import config, imaging, runtime_config
 from fcb.agents import owner as owner_agent
 from fcb.agents import router, vision, voice
 from fcb.agents.chat_effects import ChatEffects, ProposedChange
@@ -78,107 +78,11 @@ def _image_format(attachment: discord.Attachment) -> str | None:
     return None
 
 
-_MAX_IMAGE_BYTES = 4_500_000  # 4.5 MB — safe margin below Bedrock's 5 MB limit
-
-
-def _sniff_image_format(image_bytes: bytes) -> str | None:
-    """Return the format the raw bytes actually are, from magic bytes.
-
-    Discord's ``content_type`` and filename extension are inferred from
-    what the uploading client sent, and iPhone/Android screenshots
-    routinely arrive as PNG bytes under a ``.jpg`` filename. Bedrock
-    now validates the declared media type against the actual bytes and
-    rejects the whole call when they disagree, so we MUST label
-    images by what they truly are.
-
-    Returns one of 'png', 'jpeg', 'gif', 'webp', or None if the bytes
-    are shorter than any header or don't match a supported format.
-    """
-    if len(image_bytes) < 12:
-        return None
-    if image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
-        return "png"
-    if image_bytes.startswith(b"\xff\xd8\xff"):
-        return "jpeg"
-    if image_bytes.startswith(b"GIF87a") or image_bytes.startswith(b"GIF89a"):
-        return "gif"
-    if image_bytes[:4] == b"RIFF" and image_bytes[8:12] == b"WEBP":
-        return "webp"
-    return None
-
-
-# File extension -> Bedrock image format, for screenshots re-read from disk.
-_STORED_IMAGE_FORMATS = {
-    ".jpg": "jpeg",
-    ".jpeg": "jpeg",
-    ".png": "png",
-    ".gif": "gif",
-    ".webp": "webp",
-}
-
-
-def _downsize_image(image_bytes: bytes, image_format: str) -> tuple[bytes, str]:
-    """Prepare an image for Bedrock: correct the format label, then shrink
-    it if it exceeds the size limit.
-
-    Bedrock rejects the whole call when the declared media type disagrees
-    with the image's magic bytes, so this function first sniffs the real
-    format from the bytes and overrides the caller-supplied label if
-    they disagree. Then, if the image is over ``_MAX_IMAGE_BYTES``, it
-    re-encodes to JPEG (lossy) and scales down until it fits. Returns
-    ``(bytes, format)`` where ``format`` is always the true format of
-    the returned bytes.
-    """
-    sniffed = _sniff_image_format(image_bytes)
-    if sniffed is not None and sniffed != image_format:
-        logger.info(
-            f"image label mismatch: attachment claimed {image_format!r} but "
-            f"bytes are {sniffed!r}; sending as {sniffed!r}"
-        )
-        image_format = sniffed
-
-    if len(image_bytes) <= _MAX_IMAGE_BYTES:
-        return image_bytes, image_format
-
-    img = Image.open(io.BytesIO(image_bytes))
-    if img.mode in ("RGBA", "P"):
-        img = img.convert("RGB")
-
-    # Try JPEG at quality 85 first at original resolution
-    for quality in (85, 70, 55, 40):
-        buf = io.BytesIO()
-        img.save(buf, format="JPEG", quality=quality, optimize=True)
-        if buf.tell() <= _MAX_IMAGE_BYTES:
-            logger.info(
-                f"downsized image from {len(image_bytes)} to {buf.tell()} bytes "
-                f"(quality={quality})"
-            )
-            return buf.getvalue(), "jpeg"
-
-    # Still too large — scale down dimensions
-    scale = 0.75
-    while scale > 0.2:
-        new_size = (int(img.width * scale), int(img.height * scale))
-        resized = img.resize(new_size, Image.LANCZOS)
-        buf = io.BytesIO()
-        resized.save(buf, format="JPEG", quality=70, optimize=True)
-        if buf.tell() <= _MAX_IMAGE_BYTES:
-            logger.info(
-                f"downsized image from {len(image_bytes)} to {buf.tell()} bytes "
-                f"(scale={scale:.0%}, quality=70)"
-            )
-            return buf.getvalue(), "jpeg"
-        scale -= 0.15
-
-    # Last resort — heavily compressed thumbnail
-    resized = img.resize((800, int(800 * img.height / img.width)), Image.LANCZOS)
-    buf = io.BytesIO()
-    resized.save(buf, format="JPEG", quality=50, optimize=True)
-    logger.warning(
-        f"downsized image from {len(image_bytes)} to {buf.tell()} bytes "
-        f"(800px wide, quality=50 — heavy compression)"
-    )
-    return buf.getvalue(), "jpeg"
+# Image helpers live in fcb.imaging; these aliases keep the existing call sites.
+_MAX_IMAGE_BYTES = imaging.MAX_IMAGE_BYTES
+_sniff_image_format = imaging.sniff_image_format
+_STORED_IMAGE_FORMATS = imaging.STORED_IMAGE_FORMATS
+_downsize_image = imaging.downsize_image
 
 
 def _phash(image_bytes: bytes) -> str:
@@ -460,6 +364,27 @@ def _bingo_checkin_outcome(
     return None, "rejected"
 
 
+def _bingo_claim_note(result: Any, open_by_key: dict[str, dict[str, Any]]) -> str:
+    """Footer explaining squares the member asked for that weren't counted, or ''."""
+    lines = []
+    for claim in getattr(result, "claims", []):
+        if claim.accepted:
+            continue
+        square = open_by_key.get(claim.cell_key or "")
+        target = (
+            f"{bingo_scoring.CARD_LABELS[square['card_key']]} \u2014 {square['task']}"
+            if square
+            else "the square you asked for"
+        )
+        lines.append(f"\n-# Didn\u2019t count {target}: {claim.reason}")
+    if lines:
+        lines.append(
+            "\n-# If you think that\u2019s wrong, reply to this message, mention me, and "
+            "tell me why."
+        )
+    return "".join(lines)
+
+
 def _format_bingo_leaderboard(event_name: str, rows: list[dict[str, Any]]) -> str:
     lines = [f"**{event_name} \u2014 leaderboard**", "-# ranked by bingo points"]
     if not rows:
@@ -472,6 +397,9 @@ def _format_bingo_leaderboard(event_name: str, rows: list[dict[str, Any]]) -> st
 
 
 _CONFIRM_TIMEOUT_SECONDS = 15 * 60
+
+# How far up a Discord reply chain to look for the member's check-in.
+_REPLY_CHAIN_MAX_HOPS = 8
 
 
 class _OwnerConfirmView(discord.ui.View):
@@ -2321,6 +2249,25 @@ class FCBClient(discord.Client):
                     }
                 )
 
+            # The member's own check-in this message replies to (directly or through the
+            # bot's reply); binds the self-service correction tools.
+            linked_checkin: dict[str, object] | None = None
+            if any(int(e["id"]) in chat_bingo_ids for e in active_events):
+                linked_sub = await self._linked_bingo_checkin(message)
+                if linked_sub is not None:
+                    try:
+                        linked_stats = json.loads(linked_sub.get("extracted_stats") or "{}")
+                    except json.JSONDecodeError:
+                        linked_stats = {}
+                    linked_checkin = {
+                        "submission_id": int(linked_sub["id"]),
+                        "posted_ago": _humanize_ago(str(linked_sub["posted_at"])),
+                        "caption": (linked_sub.get("raw_text") or "")[:300],
+                        "activities_seen": linked_stats.get("activities") or [],
+                        "crossed": linked_stats.get("crossed") or [],
+                        "corrections": len(linked_stats.get("corrections") or []),
+                    }
+
             effects = ChatEffects()
             try:
                 reply_text = await asyncio.to_thread(
@@ -2342,6 +2289,7 @@ class FCBClient(discord.Client):
                         else None
                     ),
                     effects=effects,
+                    linked_checkin=linked_checkin,
                 )
             except Exception as e:
                 logger.error(traceback.format_exc())
@@ -2437,6 +2385,36 @@ class FCBClient(discord.Client):
         for chunk in chunks[1:]:
             await message.channel.send(chunk, allowed_mentions=discord.AllowedMentions.none())
         await self._post_chat_effects(guild_id, message, effects)
+
+    async def _linked_bingo_checkin(self, message: discord.Message) -> dict[str, Any] | None:
+        """The author's own bingo check-in that this message's reply chain leads back to.
+
+        Walks up the Discord reply chain through the author's own messages and the bot's
+        messages (e.g. check-in -> bot's card reply -> "that should be X" -> bot's answer
+        -> "undo that"), and stops at anyone else's message. This is what ties a
+        self-service correction to a real check-in; it never comes from the model.
+        """
+        author_id = str(message.author.id)
+        bot_id = self.user.id if self.user is not None else None
+        ref = message.reference
+        for _hop in range(_REPLY_CHAIN_MAX_HOPS):
+            if ref is None or ref.message_id is None:
+                return None
+            sub = await asyncio.to_thread(
+                bingo_store.find_member_checkin_by_message, str(ref.message_id), author_id
+            )
+            if sub is not None:
+                return sub
+            parent = ref.resolved if isinstance(ref.resolved, discord.Message) else None
+            if parent is None:
+                try:
+                    parent = await message.channel.fetch_message(ref.message_id)
+                except (discord.NotFound, discord.HTTPException, discord.Forbidden):
+                    return None
+            if parent.author.id not in (message.author.id, bot_id):
+                return None
+            ref = parent.reference
+        return None
 
     async def _post_chat_effects(
         self, guild_id: str, message: discord.Message, effects: ChatEffects
@@ -2659,17 +2637,21 @@ class FCBClient(discord.Client):
                 return
 
         open_by_key = {sq["cell_key"]: sq for sq in opens}
+        # A square the member named (caption or a note in a screenshot) with a valid
+        # reason takes priority over a choice that would cross more squares.
         candidates = [
             bingo_scoring.AssignmentCandidate(
                 cell=m.cell_key,
                 activity_indices=m.activity_indices,
                 confidence=m.confidence,
                 reason=m.reason,
+                requested=m.member_requested,
             )
             for m in result.matches
             if m.cell_key in open_by_key
         ]
         chosen = bingo_scoring.solve_assignment(candidates, lambda c: str(c))
+        claim_note = _bingo_claim_note(result, open_by_key)
 
         # Only ask when nothing matched (see _bingo_checkin_outcome). A question the model
         # wanted to ask on a check-in that earned squares is dropped, but kept in the
@@ -2749,6 +2731,7 @@ class FCBClient(discord.Client):
                 "crossed": [f"{sq['card_key']}:{sq['cell_index']}" for sq in crossed],
                 "needs_clarification": result.needs_clarification,
                 "dropped_question": dropped_question,
+                "claims": [c.model_dump() for c in result.claims],
             },
         )
 
@@ -2760,13 +2743,16 @@ class FCBClient(discord.Client):
                 bingo_store.member_board_state, event_id, author_id, event_name
             )
             lead = self._bingo_crossed_lead(board_before, board_after, crossed)
-            await self._send_bingo_card(message, board_after, author_id, display_name, lead)
+            await self._send_bingo_card(
+                message, board_after, author_id, display_name, lead, footer=claim_note
+            )
             return
         if not asking:
             await self._send_bingo_card(
                 message, board_before, author_id, display_name,
                 "I logged that, but it didn\u2019t match any open square on your cards yet. "
                 "Here\u2019s where you stand:",
+                footer=claim_note,
             )
             return
         sent = await message.reply(f"<@{author_id}> {question}{reply_hint}")
@@ -2903,6 +2889,7 @@ class FCBClient(discord.Client):
                     activity_indices=m.activity_indices,
                     confidence=m.confidence,
                     reason=m.reason,
+                    requested=m.member_requested,
                 )
 
             pinned = bingo_scoring.solve_assignment(

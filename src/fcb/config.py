@@ -114,7 +114,7 @@ FCB_REPLY_ONLY_ON_CHALLENGE_MATCH: bool = _optional(
 FCB_COMMAND_COOLDOWN_SECONDS: int = int(_optional("FCB_COMMAND_COOLDOWN_SECONDS", "30"))
 
 # --- @-mention chat context (per-guild override via bot.chat_history_messages) ---
-FCB_CHAT_HISTORY_MESSAGES: int = int(_optional("FCB_CHAT_HISTORY_MESSAGES", "100"))
+FCB_CHAT_HISTORY_MESSAGES: int = int(_optional("FCB_CHAT_HISTORY_MESSAGES", "25"))
 
 # --- Logging ---
 LOG_LEVEL: str = _optional("LOG_LEVEL", "INFO").upper()

@@ -241,7 +241,7 @@ async def settings_page(request: Request) -> HTMLResponse | RedirectResponse:
       </div>
       <div>
         <label>@-mention chat history size {_hint("How many recent channel messages the bot loads into context when someone @-mentions it.")}</label>
-        <input type="number" step="10" min="0" max="500" name="bot.chat_history_messages"
+        <input type="number" step="5" min="0" max="500" name="bot.chat_history_messages"
                value="{escape(cur['bot.chat_history_messages'])}" required>
       </div>
     </div>

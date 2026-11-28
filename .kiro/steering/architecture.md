@@ -409,6 +409,26 @@ members' submission details stay owner-only (`member_report`). Member
 name lookup is limited to people with activity in the current guild.
 Tools that post to Discord record the request on `ChatEffects`; the
 bot posts after the agent returns.
+
+Self-service tools (`agents/self_service.py`, access `SELF`) are the
+only member tools that write, and only to the invoker's own bingo
+squares. They apply directly (no Confirm button), with these limits
+fixed in code rather than by the model:
+- Bound at build time to the invoker's id and to the check-in found by
+  walking the message's Discord reply chain
+  (`FCBClient._linked_bingo_checkin`: through the invoker's and the
+  bot's messages only). No reply chain to an own check-in, no change.
+- Evidence is that check-in plus the invoker's check-ins from the 12
+  hours before it (`bingo/correction.py`, `EVIDENCE_WINDOW`). Older
+  check-ins can't be used and their squares can't be moved; owner-set
+  squares are never touched.
+- The matcher re-reads the screenshots and judges the member's claim.
+  Only validly requested squares are added; crossed squares are only
+  removed when a requested square needs their activities or the member
+  validly disputes them. The swap is one transaction
+  (`store.swap_squares`) and can be undone (`undo_bingo_correction`).
+- Every attempt is logged as `bingo.member_correction` (undo:
+  `bingo.member_correction_undone`) with before/after and the reason.
 ## Package Layout
 
 ```

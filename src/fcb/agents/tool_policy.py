@@ -5,11 +5,14 @@ independent layers so one mistake cannot hand a write tool to a member:
 
 1. Construction: ``build_chat_tools`` only builds owner tools for the owner's Discord id,
    and refuses to return any tool that the policy does not allow for the invoker
-   (including tools missing from the policy).
+   (including tools missing from the policy). Self-service tools are bound at build time
+   to the invoker and to the check-in their message's reply chain leads to.
 2. Call time: ``ToolGate`` is a Strands hook that re-checks every tool call against the
    policy and the invoker's id and cancels anything not allowed.
 3. Execution: every owner tool re-checks the id it was bound to, and owner changes are
-   only applied by ``owner.apply_change`` after the owner presses Confirm.
+   only applied by ``owner.apply_change`` after the owner presses Confirm. Self-service
+   changes are re-checked by ``fcb.bingo.correction`` (the check-in must be the
+   invoker's own, the event must be running, and the screenshots must support it).
 
 ``tests/test_tool_policy.py`` cross-checks the policy against the tool modules.
 """
@@ -23,7 +26,7 @@ from typing import Any
 
 from strands.hooks import BeforeToolCallEvent, HookProvider, HookRegistry
 
-from fcb.agents import member_tools, owner
+from fcb.agents import member_tools, owner, self_service
 from fcb.agents.chat_effects import ChatEffects
 from fcb.db import dao
 
@@ -32,6 +35,9 @@ logger = logging.getLogger(__name__)
 
 class Access(Enum):
     MEMBER = "member"  # anyone in the channel; read-only or channel-posting only
+    # anyone, but writes reach only the invoker's own squares on the check-in their
+    # reply chain leads to (fcb.agents.self_service)
+    SELF = "self"
     OWNER = "owner"  # only config.FCB_OWNER_USER_ID
 
 
@@ -42,6 +48,9 @@ TOOL_POLICY: dict[str, Access] = {
     "bingo_card": Access.MEMBER,
     "show_bingo_card": Access.MEMBER,
     "show_leaderboard": Access.MEMBER,
+    # self_service.build_self_service_tools
+    "correct_bingo_checkin": Access.SELF,
+    "undo_bingo_correction": Access.SELF,
     # owner.build_owner_tools
     "member_report": Access.OWNER,
     "set_bingo_square": Access.OWNER,
@@ -55,7 +64,7 @@ def is_allowed(tool_name: str, invoker_id: str | None) -> bool:
     access = TOOL_POLICY.get(tool_name)
     if access is None or not invoker_id:
         return False
-    if access is Access.MEMBER:
+    if access in (Access.MEMBER, Access.SELF):
         return True
     return access is Access.OWNER and owner.is_owner(invoker_id)
 
@@ -64,10 +73,30 @@ def tool_name(t: Any) -> str:
     return str(getattr(t, "tool_name", None) or getattr(t, "__name__", repr(t)))
 
 
-def build_chat_tools(guild_id: str, invoker_id: str, effects: ChatEffects) -> list[Any]:
-    """Build the tool list for one @-mention reply from ``invoker_id``."""
+def build_chat_tools(
+    guild_id: str,
+    invoker_id: str,
+    effects: ChatEffects,
+    *,
+    anchor_submission_id: int | None = None,
+    member_message: str = "",
+    invoker_display_name: str = "",
+) -> list[Any]:
+    """Build the tool list for one @-mention reply from ``invoker_id``.
+
+    ``anchor_submission_id`` is the invoker's own check-in found from the message's reply
+    chain (None if there isn't one); the self-service tools are bound to it.
+    """
     is_owner = owner.is_owner(invoker_id)
     tools = member_tools.build_member_tools(guild_id, effects, scope_to_guild=not is_owner)
+    tools += self_service.build_self_service_tools(
+        guild_id,
+        invoker_id,
+        effects,
+        anchor_submission_id=anchor_submission_id,
+        member_message=member_message,
+        invoker_display_name=invoker_display_name,
+    )
     if is_owner:
         tools += owner.build_owner_tools(guild_id, invoker_id, effects)
     names = [tool_name(t) for t in tools]

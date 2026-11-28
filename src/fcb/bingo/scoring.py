@@ -276,6 +276,9 @@ def rules_text() -> str:
         f"(max {card_max} per card). Total = sum of all {len(CARD_KEYS)} cards "
         f"(max {card_max * len(CARD_KEYS)}).\n"
         "- One activity in a check-in can cross off only one square.\n"
+        "- If a member says which square a workout is for (in the caption, a note in the "
+        "screenshot, or a reply) and the reason holds up, that square takes priority, even "
+        "if a different choice would cross more squares.\n"
         "- Leaderboard ranks by total points; tied totals share a rank."
     )
 
@@ -284,13 +287,18 @@ def rules_text() -> str:
 # Max-disjoint-assignment solver (check-in resolution)
 # ---------------------------------------------------------------------------------------
 #
-# A single check-in can satisfy several currently-open squares, but one specific activity
-# in that check-in may back at most one crossing. Given candidate (square -> justifying
-# activity indices) options, choose the assignment that crosses the MOST currently-open
-# squares, with the chosen activity subsets pairwise disjoint. Ties break toward
-# consuming the fewest activities, then by candidate order for determinism.
+# A single check-in can satisfy several squares, but one specific activity may back at
+# most one crossing. Given candidate (square -> justifying activity indices) options,
+# choose pairwise-disjoint activity subsets, ranked lexicographically by:
+#   1. squares the member validly asked for (``requested``): the player's stated choice
+#      wins, even if it means fewer squares overall;
+#   2. squares already crossed that a re-check should not take away (``keep``);
+#   3. total squares crossed;
+#   4. fewest activities consumed, then candidate order, for determinism.
 
 C = TypeVar("C")
+
+MAX_ACTIVITY_INDEX = 255
 
 
 @dataclass
@@ -299,6 +307,8 @@ class AssignmentCandidate:
     activity_indices: list[int]
     confidence: float
     reason: str
+    requested: bool = False  # the member asked for this square and the claim was valid
+    keep: bool = False  # already crossed; only displaced by a requested square
 
 
 def _popcount(mask: int) -> int:
@@ -309,8 +319,8 @@ def solve_assignment(
     candidates: Sequence[AssignmentCandidate],
     cell_key: Callable[[object], str],
 ) -> list[AssignmentCandidate]:
-    """Solve the maximum disjoint assignment. Several options may target the same cell;
-    at most one option per distinct cell is chosen. Activity indices must be < 31."""
+    """Solve the disjoint assignment described above. Several options may target the
+    same cell; at most one option per distinct cell is chosen."""
     order: list[str] = []
     by_cell: dict[str, list[tuple[AssignmentCandidate, int]]] = {}
     for candidate in candidates:
@@ -318,7 +328,7 @@ def solve_assignment(
             continue
         mask = 0
         for index in candidate.activity_indices:
-            if index < 0 or index > 30:
+            if index < 0 or index > MAX_ACTIVITY_INDEX:
                 raise ValueError(f"Bingo assignment activity index {index} out of range")
             mask |= 1 << index
         key = cell_key(candidate.cell)
@@ -328,29 +338,39 @@ def solve_assignment(
         by_cell[key].append((candidate, mask))
 
     cells = [(key, by_cell[key]) for key in order]
-    best: dict[str, object] = {"count": 0, "activity_total": 1 << 62, "choices": []}
+    best_score: tuple[int, int, int] = (-1, -1, -1)
+    best_activities = 1 << 62
+    best_choices: list[AssignmentCandidate] = []
     chosen: list[AssignmentCandidate] = []
 
-    def dfs(position: int, used_mask: int, count: int, activity_total: int) -> None:
+    def dfs(position: int, used: int, score: tuple[int, int, int], activities: int) -> None:
+        nonlocal best_score, best_activities, best_choices
         remaining = len(cells) - position
-        if count + remaining < int(best["count"]):  # prune
+        # Each remaining cell adds at most 1 to every component, so this bounds anything
+        # reachable from here; prune when even that can't reach the best found.
+        if tuple(v + remaining for v in score) < best_score:
             return
         if position == len(cells):
-            if count > int(best["count"]) or (
-                count == int(best["count"]) and activity_total < int(best["activity_total"])
-            ):
-                best["count"] = count
-                best["activity_total"] = activity_total
-                best["choices"] = list(chosen)
+            if score > best_score or (score == best_score and activities < best_activities):
+                best_score, best_activities, best_choices = score, activities, list(chosen)
             return
         _key, options = cells[position]
         for candidate, mask in options:
-            if mask & used_mask:
+            if mask & used:
                 continue
             chosen.append(candidate)
-            dfs(position + 1, used_mask | mask, count + 1, activity_total + _popcount(mask))
+            dfs(
+                position + 1,
+                used | mask,
+                (
+                    score[0] + int(candidate.requested),
+                    score[1] + int(candidate.keep),
+                    score[2] + 1,
+                ),
+                activities + _popcount(mask),
+            )
             chosen.pop()
-        dfs(position + 1, used_mask, count, activity_total)
+        dfs(position + 1, used, score, activities)
 
-    dfs(0, 0, 0, 0)
-    return list(best["choices"])  # type: ignore[arg-type]
+    dfs(0, 0, (0, 0, 0), 0)
+    return best_choices
