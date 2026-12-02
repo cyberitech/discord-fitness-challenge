@@ -450,7 +450,8 @@ def rules_text(board_version: int = BOARD_VERSION_SHUFFLE) -> str:
             for kind in TASK_TYPES
         )
         types_text = (
-            "- Every square has a type, shown as a colored label on harder squares:\n"
+            "- Every square has a type, shown as a colored label in its corner "
+            "(Conditioning squares are labeled CONDITION):\n"
             f"{type_lines}\n"
             f"- Every member's cards have the same mix of types ({card_composition_text()}). "
             "Each card has one Burnout in every column and one Max in every row; the cardio "

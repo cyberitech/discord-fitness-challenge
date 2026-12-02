@@ -51,9 +51,11 @@ WIDTH = MARGIN * 2 + GRID_W + CARD_PAD * 2
 HEIGHT = MARGIN * 2 + TITLE_H + GRID_H + FOOTER_H + CARD_PAD * 2
 MAX_LINES = (CELL_H - CELL_PAD * 2) // LINE_H
 
-# Corner label for the harder task types. Strength and conditioning squares (and every
-# square on a board from before task types existed) have none.
+# Corner label for each task type. Squares on a board from before task types existed
+# have none. Strength and conditioning use muted colors so the harder types stand out.
 TYPE_BADGES: dict[str, tuple[str, tuple[int, int, int]]] = {
+    "strength": ("STRENGTH", (110, 94, 168)),
+    "conditioning": ("CONDITION", (28, 140, 150)),
     "finisher": ("FINISHER", (52, 152, 219)),
     "max": ("MAX", (214, 64, 92)),
     "burnout": ("BURNOUT", (236, 128, 36)),
