@@ -51,14 +51,18 @@ WIDTH = MARGIN * 2 + GRID_W + CARD_PAD * 2
 HEIGHT = MARGIN * 2 + TITLE_H + GRID_H + FOOTER_H + CARD_PAD * 2
 MAX_LINES = (CELL_H - CELL_PAD * 2) // LINE_H
 
-# Corner label for each task type. Squares on a board from before task types existed
-# have none. Strength and conditioning use muted colors so the harder types stand out.
-TYPE_BADGES: dict[str, tuple[str, tuple[int, int, int]]] = {
-    "strength": ("STRENGTH", (110, 94, 168)),
-    "conditioning": ("CONDITION", (28, 140, 150)),
-    "finisher": ("FINISHER", (52, 152, 219)),
-    "max": ("MAX", (214, 64, 92)),
-    "burnout": ("BURNOUT", (236, 128, 36)),
+# Corner label for each task type: (text, fill, text color). Squares on a board from
+# before task types existed have none. The colors are picked to stay distinct under
+# red-green and blue-yellow colorblindness: gray for the standard squares (strength and
+# conditioning never share a card), then blue, red, and yellow, which also differ in
+# lightness. Yellow takes dark text for contrast.
+BADGE_TEXT_DARK = (30, 24, 44)
+TYPE_BADGES: dict[str, tuple[str, tuple[int, int, int], tuple[int, int, int]]] = {
+    "strength": ("STRENGTH", (84, 88, 100), TEXT),
+    "conditioning": ("CONDITION", (84, 88, 100), TEXT),
+    "finisher": ("FINISHER", (0, 120, 200), TEXT),
+    "max": ("MAX", (225, 50, 50), TEXT),
+    "burnout": ("BURNOUT", (245, 190, 20), BADGE_TEXT_DARK),
 }
 BADGE_FONT = 13
 BADGE_H = 22
@@ -140,7 +144,12 @@ def _check(draw, x, y, size):
 
 
 def _badge(
-    draw: ImageDraw.ImageDraw, x: float, y: float, label: str, color: tuple[int, int, int]
+    draw: ImageDraw.ImageDraw,
+    x: float,
+    y: float,
+    label: str,
+    color: tuple[int, int, int],
+    text_color: tuple[int, int, int],
 ) -> None:
     font = _font(BADGE_FONT, True)
     w = draw.textlength(label, font=font) + BADGE_PAD_X * 2
@@ -148,7 +157,7 @@ def _badge(
     box = draw.textbbox((0, 0), label, font=font)
     tx = x + (w - (box[2] - box[0])) / 2
     ty = y + (BADGE_H - (box[3] - box[1])) / 2 - box[1]
-    draw.text((tx, ty), label, font=font, fill=TEXT)
+    draw.text((tx, ty), label, font=font, fill=text_color)
 
 
 def render_single_card_png(card: dict, event_name: str, member_name: str) -> bytes:
