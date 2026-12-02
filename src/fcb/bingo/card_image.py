@@ -51,6 +51,21 @@ WIDTH = MARGIN * 2 + GRID_W + CARD_PAD * 2
 HEIGHT = MARGIN * 2 + TITLE_H + GRID_H + FOOTER_H + CARD_PAD * 2
 MAX_LINES = (CELL_H - CELL_PAD * 2) // LINE_H
 
+# Corner label for the harder task types. Strength and conditioning squares (and every
+# square on a board from before task types existed) have none.
+TYPE_BADGES: dict[str, tuple[str, tuple[int, int, int]]] = {
+    "finisher": ("FINISHER", (52, 152, 219)),
+    "max": ("MAX", (214, 64, 92)),
+    "burnout": ("BURNOUT", (236, 128, 36)),
+}
+BADGE_FONT = 13
+BADGE_H = 22
+BADGE_PAD_X = 8
+BADGE_INSET = 9
+# Task text in a labeled square sits below the label.
+BADGE_TEXT_TOP = BADGE_INSET + BADGE_H + 4
+BADGE_MAX_LINES = (CELL_H - BADGE_TEXT_TOP - CELL_PAD) // LINE_H
+
 _FONT_BOLD = (
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
@@ -122,6 +137,18 @@ def _check(draw, x, y, size):
     )
 
 
+def _badge(
+    draw: ImageDraw.ImageDraw, x: float, y: float, label: str, color: tuple[int, int, int]
+) -> None:
+    font = _font(BADGE_FONT, True)
+    w = draw.textlength(label, font=font) + BADGE_PAD_X * 2
+    draw.rounded_rectangle((x, y, x + w, y + BADGE_H), radius=BADGE_H // 2, fill=color)
+    box = draw.textbbox((0, 0), label, font=font)
+    tx = x + (w - (box[2] - box[0])) / 2
+    ty = y + (BADGE_H - (box[3] - box[1])) / 2 - box[1]
+    draw.text((tx, ty), label, font=font, fill=TEXT)
+
+
 def render_single_card_png(card: dict, event_name: str, member_name: str) -> bytes:
     """Render one 5x5 card to a large, readable PNG."""
     img = _gradient(WIDTH, HEIGHT)
@@ -156,9 +183,16 @@ def render_single_card_png(card: dict, event_name: str, member_name: str) -> byt
             outline=CELL_DONE_BORDER if done else CELL_OPEN_BORDER,
             width=2,
         )
-        text = by_index.get(index, {}).get("text", "")
-        lines = _wrap(draw, text, task_font, CELL_W - CELL_PAD * 2, MAX_LINES)
-        ty = y + (CELL_H - len(lines) * LINE_H) / 2
+        cell = by_index.get(index, {})
+        text = cell.get("text", "")
+        badge = TYPE_BADGES.get(cell.get("type") or "")
+        if badge:
+            _badge(draw, x + BADGE_INSET, y + BADGE_INSET, *badge)
+            max_lines, text_top, text_h = BADGE_MAX_LINES, BADGE_TEXT_TOP, CELL_H - BADGE_TEXT_TOP - CELL_PAD
+        else:
+            max_lines, text_top, text_h = MAX_LINES, 0, CELL_H
+        lines = _wrap(draw, text, task_font, CELL_W - CELL_PAD * 2, max_lines)
+        ty = y + text_top + (text_h - len(lines) * LINE_H) / 2
         color = TEXT_ON_DONE if done else TASK_TEXT
         for line in lines:
             lw = draw.textlength(line, font=task_font)

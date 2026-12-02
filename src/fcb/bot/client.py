@@ -2252,7 +2252,14 @@ class FCBClient(discord.Client):
             # The member's own check-in this message replies to (directly or through the
             # bot's reply); binds the self-service correction tools.
             linked_checkin: dict[str, object] | None = None
-            if any(int(e["id"]) in chat_bingo_ids for e in active_events):
+            bingo_rules: str | None = None
+            active_bingo = next(
+                (e for e in active_events if int(e["id"]) in chat_bingo_ids), None
+            )
+            if active_bingo is not None:
+                bingo_rules = bingo_scoring.rules_text(
+                    await asyncio.to_thread(bingo_store.board_version, int(active_bingo["id"]))
+                )
                 linked_sub = await self._linked_bingo_checkin(message)
                 if linked_sub is not None:
                     try:
@@ -2283,11 +2290,7 @@ class FCBClient(discord.Client):
                     image_bytes=referenced_image_bytes,
                     image_format=referenced_image_format,
                     invoker_id=invoker_id,
-                    bingo_rules=(
-                        bingo_scoring.rules_text()
-                        if any(int(e["id"]) in chat_bingo_ids for e in active_events)
-                        else None
-                    ),
+                    bingo_rules=bingo_rules,
                     effects=effects,
                     linked_checkin=linked_checkin,
                 )

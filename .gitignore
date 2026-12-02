@@ -14,7 +14,9 @@ dist/
 web/dist/
 
 # Runtime data — fcb.db, screenshots, anything the app writes
-data/
+data/*
+# ...except the bingo task pool, which is hand-edited source
+!data/bingo_activities.json
 
 # Secrets
 .env

@@ -116,6 +116,177 @@ def derive_board(event_id: int | str, user_id: str, card_key: str, pool: Sequenc
 
 
 # ---------------------------------------------------------------------------------------
+# Balanced board generation (board version 2)
+# ---------------------------------------------------------------------------------------
+#
+# Every task in a version 2 pool carries a type. Each card draws a fixed number of
+# squares of each type (CARD_TYPE_QUOTAS) and lays the hard ones out evenly:
+#   - Burnout: one per column, each in a different row.
+#   - Max: one per row, each in a different column, never on a Burnout square.
+#   - Max/Burnout squares beyond the first GRID_SIZE (the cardio card has 6 of each)
+#     go on random free squares, with no row or column rule.
+#   - Every other type fills the remaining squares at random.
+# Events created before task types existed stay on ``derive_board`` (version 1), so their
+# boards, and the crossings recorded against them, never move.
+
+TASK_TYPES: tuple[str, ...] = ("strength", "conditioning", "finisher", "max", "burnout")
+
+TASK_TYPE_LABELS: dict[str, str] = {
+    "strength": "Strength",
+    "conditioning": "Conditioning",
+    "finisher": "Finisher",
+    "max": "Max",
+    "burnout": "Burnout",
+}
+
+
+def _muscle_card_quota() -> dict[str, int]:
+    return {"strength": 10, "finisher": 5, "max": 5, "burnout": 5}
+
+
+# Squares of each type on one card. Dict order is the order tasks are drawn in.
+CARD_TYPE_QUOTAS: dict[str, dict[str, int]] = {
+    "chest_shoulders": _muscle_card_quota(),
+    "back": _muscle_card_quota(),
+    "legs": _muscle_card_quota(),
+    "arms": _muscle_card_quota(),
+    "core": _muscle_card_quota(),
+    "cardio_conditioning": {"conditioning": 13, "max": 6, "burnout": 6},
+}
+
+for _card, _quota in CARD_TYPE_QUOTAS.items():
+    if sum(_quota.values()) != CELL_COUNT or not set(_quota) <= set(TASK_TYPES):
+        raise RuntimeError(f"bad bingo type quota for {_card}: {_quota}")
+
+# What each type means, for the chat agent's rules text.
+TASK_TYPE_DESCRIPTIONS: dict[str, str] = {
+    "strength": "a standard sets/reps or volume task",
+    "conditioning": "a cardio or conditioning task",
+    "finisher": "an intensity technique: drop sets, rest-pause, AMRAP, EMOM, 21s, timed density",
+    "max": (
+        "heavy work: 7 sets of 3-5 reps at heavy working weight (on the cardio card, "
+        "max-effort sprints and heavy carries)"
+    ),
+    "burnout": "start heavy, go to failure, drop the weight, and repeat until empty",
+}
+
+BOARD_VERSION_SHUFFLE = 1  # original generator: any 25 of the pool (``derive_board``)
+BOARD_VERSION_BALANCED = 2  # typed generator (``derive_balanced_board``)
+BOARD_VERSIONS: tuple[int, ...] = (BOARD_VERSION_SHUFFLE, BOARD_VERSION_BALANCED)
+
+
+def quota_shortfall(card_key: str, task_types: Sequence[str | None]) -> dict[str, int]:
+    """Types a card's pool doesn't have enough of for a version 2 board: {type: missing}.
+    Empty when the pool can fill the card."""
+    have = {kind: 0 for kind in CARD_TYPE_QUOTAS[card_key]}
+    for kind in task_types:
+        if kind in have:
+            have[kind] += 1
+    return {
+        kind: count - have[kind]
+        for kind, count in CARD_TYPE_QUOTAS[card_key].items()
+        if have[kind] < count
+    }
+
+# Types spread one per line, placed in this order: (type, "column" | "row").
+_SPREAD_TYPES: tuple[tuple[str, str], ...] = (("burnout", "column"), ("max", "row"))
+_SPREAD_ATTEMPTS = 100
+
+
+def _shuffle(rng: _SeededRng, items: list[T]) -> None:
+    for i in range(len(items) - 1, 0, -1):
+        j = rng.bounded_int(i + 1)
+        items[i], items[j] = items[j], items[i]
+
+
+def _pick(rng: _SeededRng, options: Sequence[int]) -> int:
+    return options[rng.bounded_int(len(options))]
+
+
+def _free_cells(layout: list[str | None]) -> list[int]:
+    return [i for i, kind in enumerate(layout) if kind is None]
+
+
+def _spread(rng: _SeededRng, layout: list[str | None], kind: str, count: int, along: str) -> int:
+    """Place up to GRID_SIZE squares of ``kind``, one per column (or row), each in a
+    different row (or column), on free squares. Returns how many were placed."""
+
+    def cell(line: int, offset: int) -> int:
+        return _cell(offset, line) if along == "column" else _cell(line, offset)
+
+    lines = list(range(GRID_SIZE))
+    _shuffle(rng, lines)
+    lines = lines[: min(count, GRID_SIZE)]
+    for _ in range(_SPREAD_ATTEMPTS):
+        picks: list[int] = []
+        used: set[int] = set()
+        for line in lines:
+            options = [
+                o for o in range(GRID_SIZE) if o not in used and layout[cell(line, o)] is None
+            ]
+            if not options:
+                break
+            offset = _pick(rng, options)
+            used.add(offset)
+            picks.append(cell(line, offset))
+        else:
+            for index in picks:
+                layout[index] = kind
+            return len(picks)
+    # Every attempt hit a dead end: keep one per line but drop the cross-line rule.
+    for line in lines:
+        options = [o for o in range(GRID_SIZE) if layout[cell(line, o)] is None]
+        index = cell(line, _pick(rng, options)) if options else _pick(rng, _free_cells(layout))
+        layout[index] = kind
+    return len(lines)
+
+
+def _type_layout(rng: _SeededRng, quota: dict[str, int]) -> list[str]:
+    """The task type of every cell (0..24) for one card."""
+    layout: list[str | None] = [None] * CELL_COUNT
+    remaining = dict(quota)
+    for kind, along in _SPREAD_TYPES:
+        if remaining.get(kind):
+            remaining[kind] -= _spread(rng, layout, kind, remaining[kind], along)
+    for kind, count in remaining.items():
+        for _ in range(count):
+            layout[_pick(rng, _free_cells(layout))] = kind
+    return [kind for kind in layout if kind is not None]
+
+
+def derive_balanced_board(
+    event_id: int | str,
+    user_id: str,
+    card_key: str,
+    pool: Sequence[T],
+    type_of: Callable[[T], str],
+) -> list[T]:
+    """Deterministically build one version 2 card (see the section comment above).
+
+    ``pool`` MUST be ordered by its stable position. ``type_of`` returns a task's type;
+    tasks whose type has no quota on this card are never drawn. The returned list is
+    indexed by cell, like ``derive_board``.
+    """
+    quota = CARD_TYPE_QUOTAS[card_key]
+    short = quota_shortfall(card_key, [type_of(item) for item in pool])
+    if short:
+        raise ValueError(f"Bingo card {card_key} is short of task types: {short} missing")
+    by_type: dict[str, list[T]] = {kind: [] for kind in quota}
+    for item in pool:
+        kind = type_of(item)
+        if kind in by_type:
+            by_type[kind].append(item)
+    rng = _SeededRng(board_seed(event_id, user_id, card_key))
+    layout = _type_layout(rng, quota)
+    drawn: dict[str, list[T]] = {}
+    for kind, count in quota.items():
+        tasks = list(by_type[kind])
+        _shuffle(rng, tasks)
+        drawn[kind] = tasks[:count]
+    return [drawn[kind].pop() for kind in layout]
+
+
+# ---------------------------------------------------------------------------------------
 # Pattern geometry + scoring
 # ---------------------------------------------------------------------------------------
 
@@ -250,12 +421,43 @@ def score_event(completed_by_card: dict[str, set[int]]) -> EventScore:
     return EventScore(cards=cards, total=total)
 
 
-def rules_text() -> str:
+def card_composition_text() -> str:
+    """How many squares of each type a version 2 card has, in plain language."""
+
+    def mix(card_key: str) -> str:
+        return ", ".join(
+            f"{count} {TASK_TYPE_LABELS[kind]}" for kind, count in CARD_TYPE_QUOTAS[card_key].items()
+        )
+
+    muscle = [k for k in CARD_KEYS if CARD_TYPE_QUOTAS[k] == CARD_TYPE_QUOTAS[CARD_KEYS[0]]]
+    others = [k for k in CARD_KEYS if k not in muscle]
+    parts = [f"{', '.join(CARD_LABELS[k] for k in muscle)}: {mix(muscle[0])} squares each"]
+    parts += [f"{CARD_LABELS[k]}: {mix(k)} squares" for k in others]
+    return "; ".join(parts)
+
+
+def rules_text(board_version: int = BOARD_VERSION_SHUFFLE) -> str:
     """The scoring rules in plain language, generated from the constants above.
 
     Fed to the chat agent so its knowledge of the scoring follows the code: change a
     point value here and the bot's explanation changes with it, no prompt edit needed.
+    ``board_version`` is the active event's; version 2 adds the square types.
     """
+    types_text = ""
+    if board_version == BOARD_VERSION_BALANCED:
+        type_lines = "\n".join(
+            f"  - {TASK_TYPE_LABELS[kind]}: {TASK_TYPE_DESCRIPTIONS[kind]}."
+            for kind in TASK_TYPES
+        )
+        types_text = (
+            "- Every square has a type, shown as a colored label on harder squares:\n"
+            f"{type_lines}\n"
+            f"- Every member's cards have the same mix of types ({card_composition_text()}). "
+            "Each card has one Burnout in every column and one Max in every row; the cardio "
+            "card's extra Max and Burnout go anywhere.\n"
+            "- A square's type does not change its value or how it is checked: every square "
+            "scores the same point and is crossed off the same way.\n"
+        )
     max_bonus = max(PATTERN_POINTS.values())
     card_max = CELL_COUNT * SQUARE_POINTS + max_bonus
     square_word = "point" if SQUARE_POINTS == 1 else "points"
@@ -268,6 +470,7 @@ def rules_text() -> str:
         "they override any scoring wording in the event description):\n"
         f"- Each member has {len(CARD_KEYS)} cards ({', '.join(CARD_LABELS[k] for k in CARD_KEYS)}), "
         f"each a {GRID_SIZE}x{GRID_SIZE} grid of {CELL_COUNT} tasks. Boards differ per member.\n"
+        f"{types_text}"
         f"- Every crossed square is worth {SQUARE_POINTS} {square_word}.\n"
         "- Each card also earns a bonus for the single highest-value pattern completed on "
         "it. Bonuses do not stack: only the largest one per card counts.\n"

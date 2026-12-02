@@ -4,8 +4,15 @@ and load its six card task pools from an activities JSON file.
 Usage:
     uv run python scripts/seed_bingo.py \
         --guild 1541521807511912528 --channel 1542005976389910619 \
-        --name "November Fitness BINGO!" --starts "2026-11-01 00:00:00" \
-        --ends "2026-12-01 05:59:59" --activities /tmp/activities.json
+        --name "December Fitness BINGO!" --starts "2026-12-01 08:00:00" \
+        --ends "2027-01-01 07:59:59" --activities data/bingo_activities.json
+
+Times are UTC (08:00 UTC is midnight in Los Angeles during standard time).
+
+The activities file is a list of ``{"theme": ..., "routines": [{"name", "type"}, ...]}``,
+one entry per card theme. Every task needs a type from ``scoring.TASK_TYPES``, and each
+card needs enough tasks of each type for its quota (``scoring.CARD_TYPE_QUOTAS``).
+The event uses the typed, balanced board generator (board version 2).
 
 Idempotent: re-running with the same guild+name reuses the existing bingo event and
 replaces its pools (allowed until the pool is frozen on first check-in).
@@ -21,7 +28,13 @@ sys.path.insert(0, "src")
 
 from fcb import config  # noqa: E402
 from fcb.bingo import store as bingo_store  # noqa: E402
-from fcb.bingo.scoring import BOARD_TASK_COUNT, CARD_KEYS  # noqa: E402
+from fcb.bingo.scoring import (  # noqa: E402
+    BOARD_VERSION_BALANCED,
+    CARD_KEYS,
+    TASK_TYPES,
+    card_composition_text,
+    quota_shortfall,
+)
 from fcb.db import dao  # noqa: E402
 
 THEME_TO_CARD = {
@@ -35,9 +48,42 @@ THEME_TO_CARD = {
 
 BINGO_PROMPT = (
     "Fitness Bingo: a six-card board of single-session tasks across Chest & Shoulders, "
-    "Back, Legs, Arms, Core, and Cardio & Conditioning. Post workout screenshots to cross "
-    "off matching squares. Every square scores points, and patterns earn bonuses."
+    "Back, Legs, Arms, Core, and Cardio & Conditioning. Every player's cards have the same "
+    f"mix of square types ({card_composition_text()}), with the hardest squares spread "
+    "across every row and column. Post workout screenshots to cross off matching squares. "
+    "Every square scores 1 point, and patterns earn bonuses."
 )
+
+
+def load_activities(path: str) -> dict[str, list[dict[str, str]]]:
+    """Read and validate an activities file into ``{card_key: [{"text", "type"}]}``."""
+    with open(path) as f:
+        groups = json.load(f)
+    tasks_by_card: dict[str, list[dict[str, str]]] = {card: [] for card in CARD_KEYS}
+    problems: list[str] = []
+    for group in groups:
+        card = THEME_TO_CARD.get(str(group["theme"]).strip().lower())
+        if not card:
+            raise SystemExit(f"Unmapped theme: {group['theme']!r}")
+        for routine in group["routines"]:
+            if not isinstance(routine, dict):
+                problems.append(f"{group['theme']}: {routine!r} needs a name and a type")
+                continue
+            text = str(routine.get("name", "")).strip()
+            kind = str(routine.get("type", "")).strip().lower()
+            if not text:
+                continue
+            if kind not in TASK_TYPES:
+                problems.append(f"{group['theme']}: {text!r} has unknown type {kind!r}")
+                continue
+            tasks_by_card[card].append({"text": text, "type": kind})
+    for card, tasks in tasks_by_card.items():
+        short = quota_shortfall(card, [t["type"] for t in tasks])
+        if short:
+            problems.append(f"Card {card} is short of task types: {short} missing")
+    if problems:
+        raise SystemExit("Activities file problems:\n  " + "\n  ".join(problems))
+    return tasks_by_card
 
 
 def main() -> None:
@@ -51,21 +97,7 @@ def main() -> None:
     args = parser.parse_args()
 
     dao.apply_migrations()
-
-    groups = json.load(open(args.activities))
-    tasks_by_card: dict[str, list[str]] = {card: [] for card in CARD_KEYS}
-    for group in groups:
-        card = THEME_TO_CARD.get(str(group["theme"]).strip().lower())
-        if not card:
-            raise SystemExit(f"Unmapped theme: {group['theme']!r}")
-        for routine in group["routines"]:
-            text = str(routine).strip()
-            if text:
-                tasks_by_card[card].append(text)
-    for card in CARD_KEYS:
-        n = len(tasks_by_card[card])
-        if n < BOARD_TASK_COUNT:
-            raise SystemExit(f"Card {card} has only {n} tasks; need >= {BOARD_TASK_COUNT}")
+    tasks_by_card = load_activities(args.activities)
 
     # Reuse an existing bingo event with the same guild+name, else create one.
     conn = dao.connect()
@@ -94,10 +126,11 @@ def main() -> None:
         bingo_store.ensure_config(event_id)
         print(f"created bingo event id={event_id}")
     else:
-        print(f"reusing bingo event id={event_id}")
+        print(f"reusing bingo event id={event_id} (dates and description left as they are)")
 
     if bingo_store.pool_frozen_at(event_id):
         raise SystemExit(f"event {event_id} pool is frozen; cannot reseed")
+    bingo_store.set_board_version(event_id, BOARD_VERSION_BALANCED)
     counts = bingo_store.replace_pool(event_id, tasks_by_card)
     print("pools:", counts)
     print("done")

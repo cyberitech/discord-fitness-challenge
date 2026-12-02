@@ -1,16 +1,26 @@
 """SQLite access for fitness bingo: config, task pool, and per-member crossings.
 
 Uses the shared ``dao.connect()`` so it inherits WAL, foreign keys, and the Row
-factory. Board layouts are never stored — they are derived in ``scoring.derive_board``
-from the frozen pool. Only the pool and the crossings live here.
+factory. Board layouts are never stored — they are derived from the frozen pool by the
+event's board generator (``board_version``: ``scoring.derive_board`` for version 1,
+``scoring.derive_balanced_board`` for version 2). Only the pool and the crossings live
+here.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+from typing import Any
 
-from fcb.bingo.scoring import CARD_KEYS, is_card_key
+from fcb.bingo.scoring import (
+    BOARD_VERSION_BALANCED,
+    BOARD_VERSIONS,
+    CARD_KEYS,
+    TASK_TYPES,
+    is_card_key,
+    quota_shortfall,
+)
 from fcb.db import dao
 
 logger = logging.getLogger(__name__)
@@ -89,11 +99,57 @@ def pool_counts(event_id: int) -> dict[str, int]:
         conn.close()
 
 
-def replace_pool(event_id: int, tasks_by_card: dict[str, list[str]]) -> dict[str, int]:
+def board_version(event_id: int) -> int:
+    """The board generator this bingo event's cards are derived with (1 or 2)."""
+    conn = dao.connect()
+    try:
+        row = conn.execute(
+            "SELECT board_version FROM bingo_config WHERE event_id = ?", (event_id,)
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        raise ValueError(f"event {event_id} is not a bingo challenge")
+    return int(row["board_version"])
+
+
+def set_board_version(event_id: int, version: int) -> None:
+    """Switch an event's board generator. Refused once the pool is frozen, because the
+    boards (and the crossings recorded against them) would move."""
+    if version not in BOARD_VERSIONS:
+        raise ValueError(f"invalid board version {version!r}")
+    conn = dao.connect()
+    try:
+        row = conn.execute(
+            "SELECT pool_frozen_at FROM bingo_config WHERE event_id = ?", (event_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"event {event_id} is not a bingo challenge")
+        if row["pool_frozen_at"]:
+            raise ValueError("The bingo board version is locked (challenge already opened).")
+        conn.execute(
+            "UPDATE bingo_config SET board_version = ? WHERE event_id = ?", (version, event_id)
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def replace_pool(event_id: int, tasks_by_card: dict[str, list[Any]]) -> dict[str, int]:
     """Replace the entire pool for an event. Refused once the pool is frozen.
 
-    Returns the per-card count written.
+    Each task is either plain text (untyped) or ``{"text", "type"}``. An event on the
+    typed generator (board version 2) needs every task typed and enough of each type
+    to fill its cards. Returns the per-card count written.
     """
+    rows: dict[str, list[tuple[str, str | None]]] = {}
+    for card_key in CARD_KEYS:
+        rows[card_key] = []
+        for task in tasks_by_card.get(card_key, []):
+            text, kind = (task, None) if isinstance(task, str) else (task["text"], task["type"])
+            if kind is not None and kind not in TASK_TYPES:
+                raise ValueError(f"{card_key}: unknown task type {kind!r} for {text!r}")
+            rows[card_key].append((text, kind))
     conn = dao.connect()
     try:
         frozen = conn.execute(
@@ -102,30 +158,43 @@ def replace_pool(event_id: int, tasks_by_card: dict[str, list[str]]) -> dict[str
         if frozen is not None and frozen["pool_frozen_at"]:
             raise ValueError("The bingo task pool is locked (challenge already opened).")
         conn.execute("INSERT OR IGNORE INTO bingo_config (event_id) VALUES (?)", (event_id,))
+        version = int(
+            conn.execute(
+                "SELECT board_version FROM bingo_config WHERE event_id = ?", (event_id,)
+            ).fetchone()["board_version"]
+        )
+        if version == BOARD_VERSION_BALANCED:
+            for card_key, tasks in rows.items():
+                kinds = [kind for _, kind in tasks]
+                if None in kinds:
+                    raise ValueError(f"{card_key}: every task needs a type on this event")
+                short = quota_shortfall(card_key, kinds)
+                if short:
+                    raise ValueError(f"{card_key}: not enough tasks of type(s) {short}")
         conn.execute("DELETE FROM bingo_tasks WHERE event_id = ?", (event_id,))
         counts: dict[str, int] = {}
-        for card_key in CARD_KEYS:
-            tasks = tasks_by_card.get(card_key, [])
+        for card_key, tasks in rows.items():
             counts[card_key] = len(tasks)
-            for position, text in enumerate(tasks):
+            for position, (text, kind) in enumerate(tasks):
                 conn.execute(
-                    "INSERT INTO bingo_tasks (event_id, card_key, position, text) "
-                    "VALUES (?, ?, ?, ?)",
-                    (event_id, card_key, position, text),
+                    "INSERT INTO bingo_tasks (event_id, card_key, position, text, task_type) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (event_id, card_key, position, text, kind),
                 )
         conn.commit()
-        logger.info(f"replaced bingo pool for event {event_id}: {counts}")
+        logger.info(f"replaced bingo pool for event {event_id} (board v{version}): {counts}")
         return counts
     finally:
         conn.close()
 
 
 def get_pool(event_id: int) -> dict[str, list[dict]]:
-    """Return the pool as ``{card_key: [{"id", "text"}, ...]}`` ordered by position."""
+    """Return the pool as ``{card_key: [{"id", "text", "type"}, ...]}`` ordered by
+    position. ``type`` is None for untyped (version 1) tasks."""
     conn = dao.connect()
     try:
         rows = conn.execute(
-            "SELECT id, card_key, position, text FROM bingo_tasks "
+            "SELECT id, card_key, position, text, task_type FROM bingo_tasks "
             "WHERE event_id = ? ORDER BY card_key, position",
             (event_id,),
         ).fetchall()
@@ -134,7 +203,9 @@ def get_pool(event_id: int) -> dict[str, list[dict]]:
     pool: dict[str, list[dict]] = {card: [] for card in CARD_KEYS}
     for r in rows:
         if is_card_key(r["card_key"]):
-            pool[r["card_key"]].append({"id": int(r["id"]), "text": r["text"]})
+            pool[r["card_key"]].append(
+                {"id": int(r["id"]), "text": r["text"], "type": r["task_type"]}
+            )
     return pool
 
 
@@ -369,8 +440,10 @@ def member_board_state(event_id: int, user_id: str, event_name: str = "") -> dic
     """Assemble a member's six-card board: deterministic layout + crossings + scores.
 
     Returns a plain-dict structure consumed by the card renderer and the open-square
-    matcher. A card with fewer than a full board of pool tasks is marked unavailable.
+    matcher. A card whose pool can't fill a board (too few tasks, or too few of a type on
+    a version 2 event) is marked unavailable.
     """
+    version = board_version(event_id)
     pool = get_pool(event_id)
     crossings = get_crossings(event_id, user_id)
     completed_by_card: dict[str, set[int]] = {}
@@ -379,7 +452,15 @@ def member_board_state(event_id: int, user_id: str, event_name: str = "") -> dic
         tasks = pool.get(card_key, [])
         crossed_idx = {idx for (c, idx) in crossings if c == card_key}
         completed_by_card[card_key] = set(crossed_idx)
-        if len(tasks) < _scoring.BOARD_TASK_COUNT:
+        layout: list[dict[str, Any]] | None = None
+        if version == BOARD_VERSION_BALANCED:
+            if not quota_shortfall(card_key, [t["type"] for t in tasks]):
+                layout = _scoring.derive_balanced_board(
+                    event_id, user_id, card_key, tasks, lambda t: str(t["type"])
+                )
+        elif len(tasks) >= _scoring.BOARD_TASK_COUNT:
+            layout = _scoring.derive_board(event_id, user_id, card_key, tasks)
+        if layout is None:
             cards.append(
                 {
                     "card_key": card_key,
@@ -392,11 +473,11 @@ def member_board_state(event_id: int, user_id: str, event_name: str = "") -> dic
                 }
             )
             continue
-        layout = _scoring.derive_board(event_id, user_id, card_key, tasks)
         cells = [
             {
                 "index": i,
                 "text": layout[i]["text"],
+                "type": layout[i]["type"],
                 "task_id": layout[i]["id"],
                 "crossed": i in crossed_idx,
             }

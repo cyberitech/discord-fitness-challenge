@@ -1,0 +1,2768 @@
+[
+  {
+    "theme": "Upper Body Push",
+    "routines": [
+      {
+        "name": "100 push-ups in one session",
+        "type": "strength"
+      },
+      {
+        "name": "50 incline push-ups",
+        "type": "strength"
+      },
+      {
+        "name": "30 decline push-ups",
+        "type": "strength"
+      },
+      {
+        "name": "25 diamond push-ups",
+        "type": "strength"
+      },
+      {
+        "name": "20 tempo push-ups with a 3-second lowering phase",
+        "type": "strength"
+      },
+      {
+        "name": "20 pause push-ups with a 2-second pause at the bottom",
+        "type": "strength"
+      },
+      {
+        "name": "10 deficit push-ups",
+        "type": "strength"
+      },
+      {
+        "name": "10 explosive push-ups",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 dumbbell bench press",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 incline dumbbell bench press",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 machine chest press",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 neutral-grip dumbbell bench press",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 single-arm dumbbell bench press per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 dumbbell floor press",
+        "type": "strength"
+      },
+      {
+        "name": "20 cumulative bench press reps at 50% of bodyweight or more",
+        "type": "strength"
+      },
+      {
+        "name": "100 total chest fly reps",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 cable flys",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 pec deck flys",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 low-to-high cable flys",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 high-to-low cable flys",
+        "type": "strength"
+      },
+      {
+        "name": "100 total lateral raise reps",
+        "type": "strength"
+      },
+      {
+        "name": "50 front raises",
+        "type": "strength"
+      },
+      {
+        "name": "50 rear-delt fly reps",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 dumbbell shoulder press",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 machine shoulder press",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 Arnold press",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 landmine press per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 Z-press",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 cable lateral raises per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 reverse pec deck",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 face pulls",
+        "type": "strength"
+      },
+      {
+        "name": "30 cumulative seconds holding dumbbells at the top of a lateral raise",
+        "type": "strength"
+      },
+      {
+        "name": "20 lateral raises with a 3-second eccentric",
+        "type": "strength"
+      },
+      {
+        "name": "20 pause lateral raises with a 2-second hold at the top",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 Lu raises",
+        "type": "strength"
+      },
+      {
+        "name": "Dumbbell bench press drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Incline dumbbell press drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Machine chest press drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Pec deck drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Cable fly drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Shoulder press drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Lateral raise drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Rear-delt fly drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Push-up mechanical drop set: decline → standard → incline",
+        "type": "finisher"
+      },
+      {
+        "name": "Lateral raise mechanical drop set: strict → partials → swings",
+        "type": "finisher"
+      },
+      {
+        "name": "Ascending bench press ladder: 5-10-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending bench press ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending shoulder press ladder: 5-10-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending shoulder press ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending lateral raise ladder: 10-15-20-25 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending lateral raise ladder: 25-20-15-10 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Chest and shoulder superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Press-and-lateral-raise superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Chest press + shoulder press + lateral raise tri-set for 4 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Flat, incline, and overhead pressing in one session",
+        "type": "strength"
+      },
+      {
+        "name": "One chest press, one shoulder press, one fly, and one lateral raise in one session",
+        "type": "strength"
+      },
+      {
+        "name": "5 different chest/shoulder exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "200 total chest and shoulder reps in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different shoulder raise variations in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different pressing angles in one session",
+        "type": "strength"
+      },
+      {
+        "name": "Single-arm chest or shoulder exercise for 3 sets per side",
+        "type": "strength"
+      },
+      {
+        "name": "Chest or shoulder exercise with a 5-second eccentric for 3 sets",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 squeeze press",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 reverse-grip bench press",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 landmine chest press",
+        "type": "strength"
+      },
+      {
+        "name": "3 rounds of 21-style lateral raises: bottom half, top half, full reps",
+        "type": "finisher"
+      },
+      {
+        "name": "Max set: barbell bench press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: incline barbell bench press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: barbell overhead press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: dumbbell bench press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: dumbbell shoulder press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: weighted dip, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: close-grip bench press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: incline dumbbell press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: machine chest press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: push press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Burnout set: barbell bench press, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: dumbbell shoulder press, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: lateral raise, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: cable fly, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: pec deck, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: incline dumbbell press, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: overhead press, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: chest dips, reps to failure, drop to bench dips, then knee push-ups until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: machine chest press, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: push-ups, reps to failure, drop to incline, then knee push-ups until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "5x5 barbell bench press",
+        "type": "strength"
+      },
+      {
+        "name": "3x3 barbell overhead press",
+        "type": "strength"
+      },
+      {
+        "name": "5x5 incline barbell bench press",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 decline barbell bench press",
+        "type": "strength"
+      },
+      {
+        "name": "5x5 push press",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 weighted dips",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 bodyweight chest dips",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 pike push-ups",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 single-arm cable chest press per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 banded push-ups",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 barbell floor press",
+        "type": "strength"
+      },
+      {
+        "name": "4x10 seated dumbbell shoulder press",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 single-arm dumbbell shoulder press per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 plate front raise",
+        "type": "strength"
+      },
+      {
+        "name": "4x10 cable upright row",
+        "type": "strength"
+      },
+      {
+        "name": "10x10 barbell bench press at ~50%",
+        "type": "strength"
+      },
+      {
+        "name": "AMRAP barbell bench press at 50% bodyweight in 5 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "AMRAP push-ups in 2 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause bench press: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause overhead press: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "EMOM 10 minutes: 5 chest dips",
+        "type": "finisher"
+      },
+      {
+        "name": "Timed density: max dumbbell bench press reps in 10 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Full pyramid barbell bench press: 10-8-6-4-6-8-10",
+        "type": "strength"
+      },
+      {
+        "name": "Eccentric-only barbell bench press: 3x5 with 5-second lowering",
+        "type": "strength"
+      },
+      {
+        "name": "Isometric hold: bottom of push-up, 60 cumulative seconds",
+        "type": "strength"
+      },
+      {
+        "name": "1.5-rep dumbbell shoulder press: 3x8",
+        "type": "strength"
+      },
+      {
+        "name": "Feet-elevated pike push-ups: 3x10",
+        "type": "strength"
+      },
+      {
+        "name": "Chest press + dip superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Overhead press + push press superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Banded lateral raises: 3x20",
+        "type": "strength"
+      }
+    ]
+  },
+  {
+    "theme": "Back",
+    "routines": [
+      {
+        "name": "50 pull-ups or assisted pull-ups in one session",
+        "type": "strength"
+      },
+      {
+        "name": "50 chin-ups or assisted chin-ups in one session",
+        "type": "strength"
+      },
+      {
+        "name": "100 total lat pulldown reps",
+        "type": "strength"
+      },
+      {
+        "name": "100 total rowing reps",
+        "type": "strength"
+      },
+      {
+        "name": "50 straight-arm pulldown reps",
+        "type": "strength"
+      },
+      {
+        "name": "40 chest-supported rows",
+        "type": "strength"
+      },
+      {
+        "name": "30 single-arm dumbbell rows per side",
+        "type": "strength"
+      },
+      {
+        "name": "30 inverted rows",
+        "type": "strength"
+      },
+      {
+        "name": "20 tempo pull-ups or pulldowns with a 3-second lowering phase",
+        "type": "strength"
+      },
+      {
+        "name": "20 pause rows with a 2-second squeeze at the top",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 lat pulldowns",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 seated cable rows",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 chest-supported rows",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 single-arm dumbbell rows per side",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 neutral-grip pulldowns",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 wide-grip pulldowns",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 T-bar rows",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 machine rows",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 straight-arm pulldowns",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 single-arm cable rows per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 reverse-grip pulldowns",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 Meadows rows per side",
+        "type": "strength"
+      },
+      {
+        "name": "20 cumulative pull-up reps with bodyweight or assistance",
+        "type": "strength"
+      },
+      {
+        "name": "20 cumulative row reps at 50% of bodyweight or more",
+        "type": "strength"
+      },
+      {
+        "name": "30 cumulative lat pulldown reps at 50% of bodyweight or more",
+        "type": "strength"
+      },
+      {
+        "name": "20 cumulative T-bar row reps at 50% of bodyweight or more",
+        "type": "strength"
+      },
+      {
+        "name": "Lat pulldown drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Seated cable row drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Machine row drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Chest-supported row drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Straight-arm pulldown drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Single-arm row drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Pull-up mechanical drop set: strict → assisted → eccentric-only",
+        "type": "finisher"
+      },
+      {
+        "name": "Pulldown mechanical drop set: wide grip → neutral grip → underhand grip",
+        "type": "finisher"
+      },
+      {
+        "name": "Row mechanical drop set: chest-supported → seated cable → bodyweight row",
+        "type": "finisher"
+      },
+      {
+        "name": "Double drop set on any back exercise",
+        "type": "finisher"
+      },
+      {
+        "name": "Ascending lat pulldown ladder: 5-10-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending lat pulldown ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending row ladder: 5-10-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending row ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending pull-up ladder: 1-2-3-4-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending pull-up ladder: 5-4-3-2-1 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending straight-arm pulldown ladder: 10-15-20-25 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending cable row ladder: 25-20-15-10 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Vertical pull + horizontal row superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Lat pulldown + straight-arm pulldown superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Row + rear-delt row superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Pull-up + row + straight-arm pulldown tri-set for 4 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "3 different row variations in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different vertical pulling variations in one session",
+        "type": "strength"
+      },
+      {
+        "name": "Wide-grip, neutral-grip, and underhand pulling in one session",
+        "type": "strength"
+      },
+      {
+        "name": "One dumbbell, one cable, and one machine back exercise in one session",
+        "type": "strength"
+      },
+      {
+        "name": "200 total back reps in one session",
+        "type": "strength"
+      },
+      {
+        "name": "5 different back exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "Single-arm back exercise for 3 sets per side",
+        "type": "strength"
+      },
+      {
+        "name": "Back exercise with a 5-second eccentric for 3 sets",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds holding the contracted position of a row",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds in a dead hang",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 seal rows",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 Pendlay rows",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 landmine rows",
+        "type": "strength"
+      },
+      {
+        "name": "3 rounds of 21-style lat pulldowns: top half, bottom half, full reps",
+        "type": "finisher"
+      },
+      {
+        "name": "Max set: conventional deadlift, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: barbell bent-over row, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: weighted pull-up, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: weighted chin-up, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: T-bar row, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: rack pull, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: seated cable row, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: lat pulldown, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: chest-supported row, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: Pendlay row, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Burnout set: lat pulldown, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: seated cable row, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: barbell bent-over row, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: T-bar row, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: chest-supported row, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: straight-arm pulldown, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: pull-ups, reps to failure, drop to assisted, then negative-only until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: machine row, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: single-arm dumbbell row, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: shrugs, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "5x5 conventional deadlift",
+        "type": "strength"
+      },
+      {
+        "name": "3x3 rack pulls",
+        "type": "strength"
+      },
+      {
+        "name": "5x5 sumo deadlift",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 trap-bar deadlift",
+        "type": "strength"
+      },
+      {
+        "name": "5x5 barbell bent-over row",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 underhand barbell row",
+        "type": "strength"
+      },
+      {
+        "name": "4x10 single-arm lat pulldown per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 dumbbell pullover",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 cable pullover",
+        "type": "strength"
+      },
+      {
+        "name": "4x10 barbell shrugs",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 dumbbell shrugs",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 back extensions",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 reverse hypers",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 supermans",
+        "type": "strength"
+      },
+      {
+        "name": "5x5 weighted pull-ups",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 weighted chin-ups",
+        "type": "strength"
+      },
+      {
+        "name": "10x10 lat pulldown at ~50%",
+        "type": "strength"
+      },
+      {
+        "name": "AMRAP pull-ups in 5 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "AMRAP single-arm dumbbell rows in 5 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause lat pulldown: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause seated cable row: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "EMOM 10 minutes: 5 pull-ups",
+        "type": "finisher"
+      },
+      {
+        "name": "Timed density: max T-bar row reps in 10 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Full pyramid lat pulldown: 10-8-6-4-6-8-10",
+        "type": "strength"
+      },
+      {
+        "name": "Eccentric-only pull-up: 3x5 with 5-second lowering",
+        "type": "strength"
+      },
+      {
+        "name": "Isometric hold: top of row squeeze, 60 cumulative seconds",
+        "type": "strength"
+      },
+      {
+        "name": "1.5-rep seated cable row: 3x8",
+        "type": "strength"
+      },
+      {
+        "name": "Deadlift + pull-up superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Barbell row + straight-arm pulldown superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Banded pull-aparts: 3x20",
+        "type": "strength"
+      }
+    ]
+  },
+  {
+    "theme": "Lower Body",
+    "routines": [
+      {
+        "name": "100 bodyweight squats in one session",
+        "type": "strength"
+      },
+      {
+        "name": "50 walking lunges per leg",
+        "type": "strength"
+      },
+      {
+        "name": "50 reverse lunges per leg",
+        "type": "strength"
+      },
+      {
+        "name": "40 Bulgarian split squats total",
+        "type": "strength"
+      },
+      {
+        "name": "30 jump squats",
+        "type": "strength"
+      },
+      {
+        "name": "30 Cossack squats total",
+        "type": "strength"
+      },
+      {
+        "name": "20 tempo squats with a 3-second lowering phase",
+        "type": "strength"
+      },
+      {
+        "name": "20 pause squats with a 2-second hold at the bottom",
+        "type": "strength"
+      },
+      {
+        "name": "20 single-leg box squats total",
+        "type": "strength"
+      },
+      {
+        "name": "10 pistol squats or assisted pistol squats per leg",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 back squats",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 front squats",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 hack squats",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 leg press",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 goblet squats",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 Romanian deadlifts",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 hip thrusts",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 leg extensions",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 seated leg curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 lying leg curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 calf raises with a 2-second pause at the top",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 step-ups per leg",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 deficit reverse lunges per leg",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 Jefferson squats",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 sissy squats",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 Nordic curl regressions or assisted Nordics",
+        "type": "strength"
+      },
+      {
+        "name": "20 cumulative squat reps at 50% of bodyweight or more",
+        "type": "strength"
+      },
+      {
+        "name": "20 cumulative Romanian deadlift reps at 50% of bodyweight or more",
+        "type": "strength"
+      },
+      {
+        "name": "30 cumulative leg press reps at bodyweight or more",
+        "type": "strength"
+      },
+      {
+        "name": "20 cumulative hip thrust reps at bodyweight or more",
+        "type": "strength"
+      },
+      {
+        "name": "Leg press drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Hack squat drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Leg extension drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Seated leg curl drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Lying leg curl drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Calf raise drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Goblet squat drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Bulgarian split squat drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Mechanical squat drop set: weighted squat → bodyweight squat → squat pulses",
+        "type": "finisher"
+      },
+      {
+        "name": "Lunge mechanical drop set: walking lunge → reverse lunge → bodyweight split squat",
+        "type": "finisher"
+      },
+      {
+        "name": "Ascending squat ladder: 5-10-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending squat ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending lunge ladder: 5-10-15-20 reps per leg",
+        "type": "strength"
+      },
+      {
+        "name": "Descending lunge ladder: 20-15-10-5 reps per leg",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending leg press ladder: 8-10-12-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending leg press ladder: 20-15-12-10-8 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending leg extension ladder: 10-15-20-25 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending leg curl ladder: 25-20-15-10 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Squat + hinge superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Quad + hamstring superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Lunge + calf raise superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Squat + lunge + leg extension tri-set for 4 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Romanian deadlift + leg curl + hip thrust tri-set for 4 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Squat, hinge, and unilateral movement in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different squat variations in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different unilateral leg exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different hamstring exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "200 total leg reps in one session",
+        "type": "strength"
+      },
+      {
+        "name": "5 different leg exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "Single-leg exercise for 3 sets per side",
+        "type": "strength"
+      },
+      {
+        "name": "Leg exercise with a 5-second eccentric for 3 sets",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds in a wall sit",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds holding the bottom of a squat",
+        "type": "strength"
+      },
+      {
+        "name": "100 calf raises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 rounds of 21-style leg extensions: bottom half, top half, full reps",
+        "type": "finisher"
+      },
+      {
+        "name": "3 rounds of 21-style leg curls: bottom half, top half, full reps",
+        "type": "finisher"
+      },
+      {
+        "name": "Max set: back squat, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: front squat, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: sumo deadlift, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: Romanian deadlift, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: leg press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: hack squat, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: barbell hip thrust, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: barbell walking lunge, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: Bulgarian split squat, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: box squat, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Burnout set: back squat, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: leg press, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: hack squat, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: leg extension, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: seated leg curl, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: lying leg curl, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: Romanian deadlift, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: hip thrust, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: calf raise, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: goblet squat, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "5x5 back squat",
+        "type": "strength"
+      },
+      {
+        "name": "3x3 front squat",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 box squats",
+        "type": "strength"
+      },
+      {
+        "name": "5x5 Romanian deadlift",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 good mornings",
+        "type": "strength"
+      },
+      {
+        "name": "4x10 barbell walking lunges",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 dumbbell walking lunges per leg",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 single-leg leg press per leg",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 high-foot leg press",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 single-leg hip thrust per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 cable kickbacks per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 cable pull-throughs",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 standing calf raises",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 seated calf raises",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 single-leg calf raises per leg",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 box jumps",
+        "type": "strength"
+      },
+      {
+        "name": "3x5 broad jumps",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 lateral band walks per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 monster walks",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 glute-ham raises",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 hip abductor machine",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 hip adductor machine",
+        "type": "strength"
+      },
+      {
+        "name": "10x10 goblet squats at ~50%",
+        "type": "strength"
+      },
+      {
+        "name": "AMRAP bodyweight squats in 5 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause leg press: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause Romanian deadlift: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "EMOM 10 minutes: 10 jump squats",
+        "type": "finisher"
+      },
+      {
+        "name": "Timed density: max goblet squat reps in 10 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Full pyramid back squat: 10-8-6-4-6-8-10",
+        "type": "strength"
+      },
+      {
+        "name": "Eccentric-only Romanian deadlift: 3x5 with 5-second lowering",
+        "type": "strength"
+      }
+    ]
+  },
+  {
+    "theme": "Arms",
+    "routines": [
+      {
+        "name": "100 total biceps reps in one session",
+        "type": "strength"
+      },
+      {
+        "name": "100 total triceps reps in one session",
+        "type": "strength"
+      },
+      {
+        "name": "50 hammer curls",
+        "type": "strength"
+      },
+      {
+        "name": "50 overhead triceps extensions",
+        "type": "strength"
+      },
+      {
+        "name": "40 preacher curls",
+        "type": "strength"
+      },
+      {
+        "name": "40 rope pushdowns",
+        "type": "strength"
+      },
+      {
+        "name": "30 incline dumbbell curls",
+        "type": "strength"
+      },
+      {
+        "name": "30 skull crushers",
+        "type": "strength"
+      },
+      {
+        "name": "25 reverse curls",
+        "type": "strength"
+      },
+      {
+        "name": "25 close-grip push-ups",
+        "type": "strength"
+      },
+      {
+        "name": "20 tempo curls with a 3-second lowering phase",
+        "type": "strength"
+      },
+      {
+        "name": "20 tempo triceps extensions with a 3-second lowering phase",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 barbell curls",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 dumbbell curls",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 hammer curls",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 cable curls",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 rope pushdowns",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 overhead cable extensions",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 skull crushers",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 preacher curls",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 incline dumbbell curls",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 close-grip bench press",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 reverse curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 single-arm cable curls per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 single-arm triceps pushdowns per side",
+        "type": "strength"
+      },
+      {
+        "name": "3 rounds of 21s bicep curls",
+        "type": "finisher"
+      },
+      {
+        "name": "3 rounds of 21s triceps extensions",
+        "type": "finisher"
+      },
+      {
+        "name": "3x10 Zottman curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 drag curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 waiter curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 Tate presses",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 JM presses",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 cross-body hammer curls per side",
+        "type": "strength"
+      },
+      {
+        "name": "Biceps drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Hammer curl drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Preacher curl drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Cable curl drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Triceps pushdown drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Overhead extension drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Skull crusher drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Close-grip press drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Mechanical curl drop set: strict curl → hammer curl → cheat curl",
+        "type": "finisher"
+      },
+      {
+        "name": "Mechanical triceps drop set: overhead extension → pushdown → close-grip push-up",
+        "type": "finisher"
+      },
+      {
+        "name": "Ascending curl ladder: 5-10-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending curl ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending triceps pushdown ladder: 5-10-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending triceps pushdown ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending hammer curl ladder: 8-10-12-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending overhead extension ladder: 20-15-12-10-8 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Biceps and triceps superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Curl + hammer curl superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Pushdown + overhead extension superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Biceps + triceps + forearm tri-set for 4 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "3 different curl variations in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different triceps extension variations in one session",
+        "type": "strength"
+      },
+      {
+        "name": "One free-weight curl, one cable curl, and one machine curl in one session",
+        "type": "strength"
+      },
+      {
+        "name": "One overhead, one pushdown, and one pressing triceps movement in one session",
+        "type": "strength"
+      },
+      {
+        "name": "200 total arm reps in one session",
+        "type": "strength"
+      },
+      {
+        "name": "5 different arm exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "Single-arm biceps and triceps exercise for 3 sets per side",
+        "type": "strength"
+      },
+      {
+        "name": "Arm exercise with a 5-second eccentric for 3 sets",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds holding a curl at 90 degrees",
+        "type": "strength"
+      },
+      {
+        "name": "100 total forearm reps in one session",
+        "type": "strength"
+      },
+      {
+        "name": "Farmer carry for 5 cumulative minutes",
+        "type": "strength"
+      },
+      {
+        "name": "Max set: barbell curl, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: EZ-bar curl, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: dumbbell curl, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: hammer curl, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: preacher curl, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: close-grip bench press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: weighted dip, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: skull crusher, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: JM press, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: overhead dumbbell extension, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Burnout set: barbell curl, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: dumbbell curl, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: hammer curl, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: preacher curl, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: cable curl, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: triceps pushdown, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: overhead cable extension, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: skull crusher, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: close-grip push-ups, reps to failure, drop to knee push-ups until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: reverse curls, start at 75% max, go to failure, strip weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "5x5 barbell curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x5 close-grip bench press",
+        "type": "strength"
+      },
+      {
+        "name": "5x5 EZ-bar curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 weighted dips",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 bench dips",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 concentration curls per arm",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 spider curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 reverse-grip triceps pushdowns",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 single-arm overhead dumbbell extension per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 close-grip floor press",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 wrist curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 reverse wrist curls",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 wrist roller",
+        "type": "strength"
+      },
+      {
+        "name": "3x20-second plate pinch",
+        "type": "strength"
+      },
+      {
+        "name": "3x30-second towel hang",
+        "type": "strength"
+      },
+      {
+        "name": "10x10 barbell curls at ~50%",
+        "type": "strength"
+      },
+      {
+        "name": "AMRAP dumbbell curls in 5 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "AMRAP triceps pushdowns in 5 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause barbell curls: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause triceps pushdowns: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "EMOM 10 minutes: 8 close-grip push-ups",
+        "type": "finisher"
+      },
+      {
+        "name": "Timed density: max hammer curl reps in 10 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Full pyramid barbell curl: 10-8-6-4-6-8-10",
+        "type": "strength"
+      },
+      {
+        "name": "Eccentric-only dumbbell curl: 3x5 with 5-second lowering",
+        "type": "strength"
+      },
+      {
+        "name": "Eccentric-only skull crusher: 3x5 with 5-second lowering",
+        "type": "strength"
+      },
+      {
+        "name": "Isometric hold: 90-degree overhead triceps extension, 60 cumulative seconds",
+        "type": "strength"
+      },
+      {
+        "name": "1.5-rep dumbbell curl: 3x8",
+        "type": "strength"
+      },
+      {
+        "name": "1.5-rep triceps pushdown: 3x8",
+        "type": "strength"
+      },
+      {
+        "name": "Curl + reverse curl superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Skull crusher + close-grip press superset for 5 rounds",
+        "type": "strength"
+      }
+    ]
+  },
+  {
+    "theme": "Core",
+    "routines": [
+      {
+        "name": "100 total crunches in one session",
+        "type": "strength"
+      },
+      {
+        "name": "100 total reverse crunches in one session",
+        "type": "strength"
+      },
+      {
+        "name": "50 hanging knee raises",
+        "type": "strength"
+      },
+      {
+        "name": "40 hanging leg raises",
+        "type": "strength"
+      },
+      {
+        "name": "40 V-ups",
+        "type": "strength"
+      },
+      {
+        "name": "30 ab wheel rollouts",
+        "type": "strength"
+      },
+      {
+        "name": "30 toes-to-bar or scaled toes-to-bar",
+        "type": "strength"
+      },
+      {
+        "name": "30 dead bugs per side",
+        "type": "strength"
+      },
+      {
+        "name": "30 bird dogs per side",
+        "type": "strength"
+      },
+      {
+        "name": "20 slow mountain climbers per side",
+        "type": "strength"
+      },
+      {
+        "name": "20 tempo sit-ups with a 3-second lowering phase",
+        "type": "strength"
+      },
+      {
+        "name": "20 pause crunches with a 2-second squeeze at the top",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 hanging knee raises",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 cable crunches",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 ab wheel rollouts",
+        "type": "strength"
+      },
+      {
+        "name": "5x10 decline sit-ups",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 hanging leg raises",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 weighted crunches",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 Pallof presses per side",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 suitcase crunches per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 reverse crunches",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 bicycle crunches per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 Russian twists per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 side plank hip dips per side",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds in an L-sit or tucked L-sit",
+        "type": "strength"
+      },
+      {
+        "name": "2 cumulative minutes in a front plank",
+        "type": "strength"
+      },
+      {
+        "name": "90 cumulative seconds in a side plank per side",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds in a hollow-body hold",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds in a dead bug hold",
+        "type": "strength"
+      },
+      {
+        "name": "60 cumulative seconds in a Copenhagen plank per side",
+        "type": "strength"
+      },
+      {
+        "name": "Cable crunch drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Weighted crunch drop set with 3 weight reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Hanging knee raise mechanical drop set: straight legs → bent knees → reverse crunch",
+        "type": "finisher"
+      },
+      {
+        "name": "Ab wheel mechanical drop set: standing progression → kneeling → short-range rollouts",
+        "type": "finisher"
+      },
+      {
+        "name": "Plank mechanical drop set: long-lever → standard → knees-down",
+        "type": "finisher"
+      },
+      {
+        "name": "Side plank mechanical drop set: feet stacked → staggered → knee-supported",
+        "type": "finisher"
+      },
+      {
+        "name": "Decline sit-up drop set: weighted → bodyweight → partial reps",
+        "type": "finisher"
+      },
+      {
+        "name": "Pallof press drop set with 3 resistance reductions",
+        "type": "finisher"
+      },
+      {
+        "name": "Ascending crunch ladder: 10-15-20-25 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending crunch ladder: 25-20-15-10 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending hanging knee raise ladder: 5-10-15-20 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending hanging knee raise ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Ascending ab wheel ladder: 3-6-9-12 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Descending V-up ladder: 20-15-10-5 reps",
+        "type": "strength"
+      },
+      {
+        "name": "Flexion + anti-extension superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Anti-rotation + side plank superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Hanging raise + cable crunch superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Core tri-set for 4 rounds: crunch + plank + rotation",
+        "type": "strength"
+      },
+      {
+        "name": "3 different plank variations in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different hanging core exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "3 different anti-rotation exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "One flexion, one anti-extension, and one anti-rotation exercise in one session",
+        "type": "strength"
+      },
+      {
+        "name": "200 total core reps in one session",
+        "type": "strength"
+      },
+      {
+        "name": "5 different core exercises in one session",
+        "type": "strength"
+      },
+      {
+        "name": "Single-arm loaded carry for 3 rounds per side",
+        "type": "strength"
+      },
+      {
+        "name": "Farmer carry for 5 cumulative minutes",
+        "type": "strength"
+      },
+      {
+        "name": "Suitcase carry for 3 cumulative minutes per side",
+        "type": "strength"
+      },
+      {
+        "name": "100 total meters of bear crawls",
+        "type": "strength"
+      },
+      {
+        "name": "3 rounds of 21-style crunches: top half, bottom half, full reps",
+        "type": "finisher"
+      },
+      {
+        "name": "3x10 dragon flag negatives or regressions",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 windshield wipers or bent-knee regressions",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 cable woodchops per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 Turkish get-ups total",
+        "type": "strength"
+      },
+      {
+        "name": "Max set: weighted cable crunch, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: weighted crunch, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: weighted sit-up, 7 sets of 3-5 reps at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: weighted side bend, 7 sets of 3-5 reps per side at heavy working weight",
+        "type": "max"
+      },
+      {
+        "name": "Max set: weighted hanging leg raise, 7 sets of 3-5 reps",
+        "type": "max"
+      },
+      {
+        "name": "Max set: ab wheel rollout, 7 sets of 3-5 reps",
+        "type": "max"
+      },
+      {
+        "name": "Max set: dragon flag, 7 sets of 3-5 reps",
+        "type": "max"
+      },
+      {
+        "name": "Heavy farmer carry: 7x50 m",
+        "type": "max"
+      },
+      {
+        "name": "Heavy suitcase carry: 7x50 m per side",
+        "type": "max"
+      },
+      {
+        "name": "Heavy Turkish get-up: 7x3 per side",
+        "type": "max"
+      },
+      {
+        "name": "Burnout set: cable crunch, start at 75% max, go to failure, reduce weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: weighted crunch, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: sit-up, reps to failure, drop to crunches, then reverse crunches until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: hanging knee raise, reps to failure, drop to floor leg raises until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: ab wheel rollout, reps to failure, drop to kneeling short-range, then plank until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: decline sit-up, reps to failure, drop to flat sit-up, then crunches until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: Pallof press, start at 75% max, go to failure, reduce resistance and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: Russian twist, start at 75% max, go to failure, drop weight and repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: reverse crunch, reps to failure, drop to flutter kicks until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "Burnout set: plank, hold to failure, drop to knees, then reverse plank until you can't",
+        "type": "burnout"
+      },
+      {
+        "name": "5x5 weighted sit-ups",
+        "type": "strength"
+      },
+      {
+        "name": "3x8 weighted side bends per side",
+        "type": "strength"
+      },
+      {
+        "name": "4x10 decline reverse crunches",
+        "type": "strength"
+      },
+      {
+        "name": "3x15 floor leg raises",
+        "type": "strength"
+      },
+      {
+        "name": "3x20 flutter kicks",
+        "type": "strength"
+      },
+      {
+        "name": "3x10 hollow rocks",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 supermans",
+        "type": "strength"
+      },
+      {
+        "name": "4x12 plank shoulder taps per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 plank reaches per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 landmine 180s per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 stability ball pikes",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 stability ball rollouts",
+        "type": "strength"
+      },
+      {
+        "name": "3x40 m waiter carry per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 weighted Russian twists per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 cable rotations per side",
+        "type": "strength"
+      },
+      {
+        "name": "3x12 banded Pallof presses per side",
+        "type": "strength"
+      },
+      {
+        "name": "AMRAP sit-ups in 2 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Max-time hollow-body hold",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause cable crunches: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "Rest-pause ab wheel rollouts: 3 rounds to failure with 20-second rests",
+        "type": "finisher"
+      },
+      {
+        "name": "EMOM 10 minutes: 10 V-ups",
+        "type": "finisher"
+      },
+      {
+        "name": "Timed density: max crunch reps in 10 minutes",
+        "type": "finisher"
+      },
+      {
+        "name": "Full pyramid hanging knee raise: 5-10-15-10-5",
+        "type": "strength"
+      },
+      {
+        "name": "Eccentric-only dragon flag: 3x5 with 5-second lowering",
+        "type": "strength"
+      },
+      {
+        "name": "Isometric hold: side plank with leg raise, 45 seconds per side",
+        "type": "strength"
+      },
+      {
+        "name": "1.5-rep crunches: 3x10",
+        "type": "strength"
+      },
+      {
+        "name": "Crunch + reverse crunch superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Hanging knee raise + ab wheel superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Pallof press + side plank superset for 5 rounds",
+        "type": "strength"
+      },
+      {
+        "name": "Bear plank shoulder taps: 3x12 per side",
+        "type": "strength"
+      }
+    ]
+  },
+  {
+    "theme": "Cardio and Conditioning",
+    "routines": [
+      {
+        "name": "5 km run or walk in one session",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 km run or walk in one session",
+        "type": "conditioning"
+      },
+      {
+        "name": "30 minutes continuous Zone 2 cardio",
+        "type": "conditioning"
+      },
+      {
+        "name": "60 minutes continuous Zone 2 cardio",
+        "type": "conditioning"
+      },
+      {
+        "name": "30 minutes continuous incline treadmill walking",
+        "type": "conditioning"
+      },
+      {
+        "name": "20 minutes continuous StairMaster",
+        "type": "conditioning"
+      },
+      {
+        "name": "30 minutes continuous spin bike",
+        "type": "conditioning"
+      },
+      {
+        "name": "30 minutes continuous elliptical",
+        "type": "conditioning"
+      },
+      {
+        "name": "2,000 m row",
+        "type": "conditioning"
+      },
+      {
+        "name": "5,000 m row",
+        "type": "conditioning"
+      },
+      {
+        "name": "2,000 m SkiErg",
+        "type": "conditioning"
+      },
+      {
+        "name": "5,000 m SkiErg",
+        "type": "conditioning"
+      },
+      {
+        "name": "1,000 jump-rope reps",
+        "type": "conditioning"
+      },
+      {
+        "name": "100 burpees in one session",
+        "type": "conditioning"
+      },
+      {
+        "name": "100 jumping jacks",
+        "type": "conditioning"
+      },
+      {
+        "name": "100 mountain climbers per side",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 minutes each on 3 different cardio machines",
+        "type": "conditioning"
+      },
+      {
+        "name": "15 minutes treadmill + 15 minutes bike",
+        "type": "conditioning"
+      },
+      {
+        "name": "1,000 m row + 1,000 m SkiErg",
+        "type": "conditioning"
+      },
+      {
+        "name": "1,000 m row + 1,000 m run or walk",
+        "type": "conditioning"
+      },
+      {
+        "name": "1,000 m SkiErg + 1,000 m run or walk",
+        "type": "conditioning"
+      },
+      {
+        "name": "500 m row + 500 m SkiErg + 500 m run",
+        "type": "conditioning"
+      },
+      {
+        "name": "20-minute mixed conditioning circuit",
+        "type": "conditioning"
+      },
+      {
+        "name": "30-minute mixed conditioning circuit",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 30 sec hard / 60 sec easy cardio",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 60 sec hard / 60 sec easy cardio",
+        "type": "conditioning"
+      },
+      {
+        "name": "8 rounds of 250 m rowing intervals",
+        "type": "conditioning"
+      },
+      {
+        "name": "8 rounds of 250 m SkiErg intervals",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 100 m run + 60 sec recovery",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 30 sec jump rope + 30 sec rest",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 10 burpees + 60 sec recovery",
+        "type": "conditioning"
+      },
+      {
+        "name": "Ascending run/walk ladder: 200-400-600-800-1000 m",
+        "type": "conditioning"
+      },
+      {
+        "name": "Descending run/walk ladder: 1000-800-600-400-200 m",
+        "type": "conditioning"
+      },
+      {
+        "name": "Ascending row ladder: 250-500-750-1000 m",
+        "type": "conditioning"
+      },
+      {
+        "name": "Descending row ladder: 1000-750-500-250 m",
+        "type": "conditioning"
+      },
+      {
+        "name": "Ascending SkiErg ladder: 250-500-750-1000 m",
+        "type": "conditioning"
+      },
+      {
+        "name": "Descending SkiErg ladder: 1000-750-500-250 m",
+        "type": "conditioning"
+      },
+      {
+        "name": "Ascending bike ladder: 1-2-3-4-5 minutes hard effort",
+        "type": "conditioning"
+      },
+      {
+        "name": "Descending bike ladder: 5-4-3-2-1 minutes hard effort",
+        "type": "conditioning"
+      },
+      {
+        "name": "500 m farmer carry in one session",
+        "type": "conditioning"
+      },
+      {
+        "name": "1,000 m farmer carry in one session",
+        "type": "conditioning"
+      },
+      {
+        "name": "500 m suitcase carry, switching sides as needed",
+        "type": "conditioning"
+      },
+      {
+        "name": "Farmer carry for 10 cumulative minutes",
+        "type": "conditioning"
+      },
+      {
+        "name": "Farmer carry using at least 50% bodyweight total for 500 m",
+        "type": "conditioning"
+      },
+      {
+        "name": "Suitcase carry using at least 25% bodyweight for 250 m per side",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 minutes continuous sled push/pull",
+        "type": "conditioning"
+      },
+      {
+        "name": "500 m cumulative sled push/pull",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 20 m sled push + 20 m sled pull",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 500 m row + 20 walking lunges",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 500 m SkiErg + 20 air squats",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 400 m run + 20 walking lunges",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 2 minutes bike + 10 burpees",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 250 m row + 250 m SkiErg",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of farmer carry + 10 burpees",
+        "type": "conditioning"
+      },
+      {
+        "name": "20 minutes continuous battle ropes",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 30 sec battle ropes + 30 sec rest",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 1 minute StairMaster hard + 1 minute easy",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 rounds of 1 minute incline treadmill hard + 1 minute easy",
+        "type": "conditioning"
+      },
+      {
+        "name": "30 minutes of continuous cardio without changing modality",
+        "type": "conditioning"
+      },
+      {
+        "name": "60 minutes of continuous cardio without changing modality",
+        "type": "conditioning"
+      },
+      {
+        "name": "3 different cardio modalities for at least 10 minutes each",
+        "type": "conditioning"
+      },
+      {
+        "name": "Row + SkiErg + bike for at least 10 minutes each in one session",
+        "type": "conditioning"
+      },
+      {
+        "name": "Run/walk + row + bike for at least 10 minutes each in one session",
+        "type": "conditioning"
+      },
+      {
+        "name": "Max effort: 7x250 m row sprint with full recovery",
+        "type": "max"
+      },
+      {
+        "name": "Max effort: 7x250 m SkiErg sprint with full recovery",
+        "type": "max"
+      },
+      {
+        "name": "Max effort: 7x20-second air bike sprint with full recovery",
+        "type": "max"
+      },
+      {
+        "name": "Max effort: 7x20-second incline treadmill sprint with full recovery",
+        "type": "max"
+      },
+      {
+        "name": "Heavy sled push: 7x20 m",
+        "type": "max"
+      },
+      {
+        "name": "Heavy sled pull: 7x20 m",
+        "type": "max"
+      },
+      {
+        "name": "Heavy farmer carry: 7x50 m",
+        "type": "max"
+      },
+      {
+        "name": "Heavy suitcase carry: 7x50 m per side",
+        "type": "max"
+      },
+      {
+        "name": "Heavy sandbag carry: 7x50 m",
+        "type": "max"
+      },
+      {
+        "name": "Heavy kettlebell swings: 7x5",
+        "type": "max"
+      },
+      {
+        "name": "Row burnout: sprint until pace drops 10%, recover 60 seconds, repeat for 15 minutes",
+        "type": "burnout"
+      },
+      {
+        "name": "Air bike burnout: 30-second sprint, 30-second coast until output drops 20% (cap 15 minutes)",
+        "type": "burnout"
+      },
+      {
+        "name": "Sled burnout: push 20 m, strip a plate each round until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Kettlebell swing burnout: swings to failure, drop weight, repeat until empty",
+        "type": "burnout"
+      },
+      {
+        "name": "Burpee burnout: max burpees in 1 minute, rest 60 seconds, 5 rounds",
+        "type": "burnout"
+      },
+      {
+        "name": "Treadmill incline burnout: 1 minute hard, reduce incline each round to 0",
+        "type": "burnout"
+      },
+      {
+        "name": "Jump rope burnout: max double-unders, rest 60 seconds, 5 rounds",
+        "type": "burnout"
+      },
+      {
+        "name": "StairMaster burnout: 2 minutes hard, reduce level each round to 1",
+        "type": "burnout"
+      },
+      {
+        "name": "Battle rope burnout: 30-second max waves, 30-second rest, 15 minutes or failure",
+        "type": "burnout"
+      },
+      {
+        "name": "Row + air bike burnout: 250 m row sprint + 20-second bike sprint for 10 rounds",
+        "type": "burnout"
+      },
+      {
+        "name": "500 m row sprint for time",
+        "type": "conditioning"
+      },
+      {
+        "name": "100 m row sprint x10 with full recovery",
+        "type": "conditioning"
+      },
+      {
+        "name": "1,000 m row time trial",
+        "type": "conditioning"
+      },
+      {
+        "name": "500 m SkiErg sprint for time",
+        "type": "conditioning"
+      },
+      {
+        "name": "400 m run sprint x6 with full recovery",
+        "type": "conditioning"
+      },
+      {
+        "name": "200 m sprint x8 with full recovery",
+        "type": "conditioning"
+      },
+      {
+        "name": "Hill sprints x10",
+        "type": "conditioning"
+      },
+      {
+        "name": "Shuttle runs: 10x20 m",
+        "type": "conditioning"
+      },
+      {
+        "name": "Treadmill incline sprints: 10x20 seconds",
+        "type": "conditioning"
+      },
+      {
+        "name": "20-minute fartlek run",
+        "type": "conditioning"
+      },
+      {
+        "name": "30-minute tempo run",
+        "type": "conditioning"
+      },
+      {
+        "name": "Box jumps: 3x10",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 minutes of continuous step-up conditioning",
+        "type": "conditioning"
+      },
+      {
+        "name": "Kettlebell swings: 10x20",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 15 kettlebell swings + 10 push-ups",
+        "type": "conditioning"
+      },
+      {
+        "name": "Tabata air bike: 8 rounds of 20/10",
+        "type": "conditioning"
+      },
+      {
+        "name": "Tabata air squats: 8 rounds of 20/10",
+        "type": "conditioning"
+      },
+      {
+        "name": "EMOM 20 minutes: 15 kettlebell swings",
+        "type": "conditioning"
+      },
+      {
+        "name": "EMOM 15 minutes: 10 burpees",
+        "type": "conditioning"
+      },
+      {
+        "name": "AMRAP 20 minutes: 400 m row + 20 air squats + 10 push-ups",
+        "type": "conditioning"
+      },
+      {
+        "name": "AMRAP 15 minutes: 10 burpees + 15 kettlebell swings + 20 sit-ups",
+        "type": "conditioning"
+      },
+      {
+        "name": "Death by 10 m shuttle: add 1 rep every minute until failure",
+        "type": "conditioning"
+      },
+      {
+        "name": "Death by burpees: add 1 rep every minute until failure",
+        "type": "conditioning"
+      },
+      {
+        "name": "Double-unders: 10 rounds of 30 seconds",
+        "type": "conditioning"
+      },
+      {
+        "name": "High knees: 10 rounds of 30 seconds",
+        "type": "conditioning"
+      },
+      {
+        "name": "Skater jumps: 10 rounds of 30 seconds",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 500 m row + 20 box jumps",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 250 m SkiErg + 15 kettlebell swings",
+        "type": "conditioning"
+      },
+      {
+        "name": "10 minutes of continuous sled pull",
+        "type": "conditioning"
+      },
+      {
+        "name": "5 rounds of 200 m suitcase carry + 15 air squats",
+        "type": "conditioning"
+      }
+    ]
+  }
+]

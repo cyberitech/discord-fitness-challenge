@@ -18,7 +18,7 @@ from PIL import Image
 from fcb import config
 from fcb.bingo import correction, matching, store
 from fcb.bingo.matching import BingoMatch, BingoMatchResult, MemberClaim
-from fcb.bingo.scoring import CARD_KEYS
+from fcb.bingo.scoring import CARD_KEYS, CARD_TYPE_QUOTAS
 from fcb.db import dao
 from test_tool_policy import _copy_schema
 
@@ -40,7 +40,17 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         starts_at="2000-01-01 00:00:00", ends_at="2999-01-01 00:00:00",
         created_by="dev", primary_metric="submission_count",
     )
-    store.replace_pool(event_id, {k: [f"{k} task {i}" for i in range(30)] for k in CARD_KEYS})
+    store.replace_pool(
+        event_id,
+        {
+            k: [
+                {"text": f"{k} {kind} {i}", "type": kind}
+                for kind, n in CARD_TYPE_QUOTAS[k].items()
+                for i in range(n + 3)
+            ]
+            for k in CARD_KEYS
+        },
+    )
     board = store.member_board_state(event_id, MEMBER, "Bingo")
     arms = next(c for c in board["cards"] if c["card_key"] == "arms")["cells"]
     calls: list[dict[str, Any]] = []

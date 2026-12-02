@@ -121,8 +121,9 @@ def build_member_tools(
 
     @tool
     def bingo_card(member: str, card_key: str) -> str:
-        """One of a member's bingo cards: each square's cell_index, task text, and whether
-        it is crossed. Works for any member. Use this to plan which squares to go after.
+        """One of a member's bingo cards: each square's cell_index, task text, type
+        (when the challenge has square types), and whether it is crossed. Works for any
+        member. Use this to plan which squares to go after.
 
         Args:
             member: Name, username, mention, or Discord id of the member.
@@ -144,7 +145,12 @@ def build_member_tools(
             return "That card is not available."
         return json.dumps(
             [
-                {"cell_index": c["index"], "task": c["text"], "crossed": c["crossed"]}
+                {
+                    "cell_index": c["index"],
+                    "task": c["text"],
+                    **({"type": c["type"]} if c.get("type") else {}),
+                    "crossed": c["crossed"],
+                }
                 for c in card["cells"]
             ]
         )
