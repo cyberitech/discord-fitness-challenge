@@ -251,8 +251,8 @@ def test_gate_allows_self_tools_for_members(name: str, isolated: list[dict[str, 
 # --- layer 3: execution --------------------------------------------------------------
 
 
-def test_self_tools_refuse_without_a_linked_checkin(isolated: list[dict[str, Any]]) -> None:
-    """With no reply chain to the member's own check-in, nothing can change."""
+def test_self_tools_refuse_without_a_running_bingo(isolated: list[dict[str, Any]]) -> None:
+    """With no bingo challenge running, nothing can change."""
     tools = {
         tool_policy.tool_name(t): t
         for t in self_service.build_self_service_tools(

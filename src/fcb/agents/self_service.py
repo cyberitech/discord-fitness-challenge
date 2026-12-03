@@ -1,17 +1,17 @@
-"""Chat tools that let a member fix bingo squares on their OWN check-ins.
+"""Chat tools that let a member regrade their OWN bingo check-ins.
 
 These are the only member tools that write. Their reach is fixed in code when they are
 built, not by anything the model passes:
 
-- ``invoker_id`` is the Discord id of the person who sent the @-mention.
+- ``invoker_id`` is the Discord id of the person who sent the @-mention. Only their own
+  check-ins and squares are re-checked and changed.
 - ``anchor_submission_id`` is the check-in the bot found by walking that message's
-  Discord reply chain (``FCBClient._linked_bingo_checkin``). It is None when the message
-  isn't a reply chain back to one of the invoker's own check-ins, and then the tools
-  refuse.
+  Discord reply chain (``FCBClient._linked_bingo_checkin``), or None. It only decides
+  which check-in is looked at first; without one, all their check-ins are re-checked.
 - ``member_message`` is the invoker's own words, passed to the matcher alongside the
   model's reading of them.
 
-The change itself is validated against the screenshots by ``fcb.bingo.correction``.
+The regrade itself is judged against the screenshots by ``fcb.bingo.correction``.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def build_self_service_tools(
     member_message: str,
     invoker_display_name: str = "",
 ) -> list[Any]:
-    """Create the self-service tools bound to this invoker and their linked check-in."""
+    """Create the self-service tools bound to this invoker (and their linked check-in)."""
 
     def _after(outcome: correction.CorrectionOutcome) -> str:
         if outcome.status == "applied":
@@ -42,11 +42,10 @@ def build_self_service_tools(
 
     @tool
     def correct_bingo_checkin(request: str) -> str:
-        """Fix the bingo squares on the asking member's OWN check-in: swap a square it
-        crossed for a different one, or cross a square it missed. Only works when their
-        message is a reply to their check-in (or to the bot's reply to it). The tool
-        re-checks the screenshots and the member's reason, and applies the change only if
-        it holds up.
+        """Regrade the asking member's OWN bingo check-ins: cross a square the bot missed,
+        or move a square to the one they say it should be. Re-checks the screenshots they
+        already posted for this challenge, gives them the benefit of the doubt, and either
+        applies the change or explains why it doesn't count.
 
         Args:
             request: Your precise reading of what they want: the square to cross, the
@@ -64,15 +63,8 @@ def build_self_service_tools(
 
     @tool
     def undo_bingo_correction() -> str:
-        """Undo the most recent correction on the asking member's linked check-in,
-        restoring the squares it had before. Use when they say the change wasn't what
-        they wanted."""
-        return _after(
-            correction.undo_last_correction(
-                guild_id=guild_id,
-                user_id=invoker_id,
-                anchor_submission_id=anchor_submission_id,
-            )
-        )
+        """Undo the asking member's most recent regrade, restoring the squares they had
+        before. Use when they say the change wasn't what they wanted."""
+        return _after(correction.undo_last_correction(guild_id=guild_id, user_id=invoker_id))
 
     return [correct_bingo_checkin, undo_bingo_correction]

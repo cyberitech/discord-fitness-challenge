@@ -1,4 +1,4 @@
-"""Member self-service corrections (fcb.bingo.correction) on a throwaway database.
+"""Member regrades (fcb.bingo.correction) on a throwaway database.
 
 The matcher is replaced with a scripted result; everything else (window, solver,
 transaction, undo, logging) is real.
@@ -58,7 +58,8 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
             "tmp": tmp_path, "mp": monkeypatch}
 
 
-def _checkin(env: dict[str, Any], *, ago: timedelta, msg: str, caption: str = "") -> int:
+def _checkin(env: dict[str, Any], *, ago: timedelta, msg: str, caption: str = "",
+             image_hash: str | None = None) -> int:
     rel = f"shots/{msg}.png"
     path = env["tmp"] / rel
     path.parent.mkdir(exist_ok=True)
@@ -71,7 +72,7 @@ def _checkin(env: dict[str, Any], *, ago: timedelta, msg: str, caption: str = ""
         raw_text=caption or None, extracted_stats={"bingo": True, "crossed": []},
         status="approved",
     )
-    dao.insert_submission_images(submission_id=sid, images=[(rel, f"hash-{msg}")])
+    dao.insert_submission_images(submission_id=sid, images=[(rel, image_hash or f"hash-{msg}")])
     return sid
 
 
@@ -93,17 +94,15 @@ def _crossed(env: dict[str, Any]) -> set[int]:
     return {i for c, i in store.get_crossings(env["event_id"], MEMBER) if c == "arms"}
 
 
-def _run(env: dict[str, Any], anchor: int, words: str = "should be the combo") -> Any:
+def _run(env: dict[str, Any], anchor: int | None, words: str = "should be the combo") -> Any:
     return correction.correct_checkin(
         guild_id=GUILD, user_id=MEMBER, anchor_submission_id=anchor,
         member_message=words, interpretation=words,
     )
 
 
-def _undo(anchor: int) -> Any:
-    return correction.undo_last_correction(
-        guild_id=GUILD, user_id=MEMBER, anchor_submission_id=anchor
-    )
+def _undo() -> Any:
+    return correction.undo_last_correction(guild_id=GUILD, user_id=MEMBER)
 
 
 # The scenario from the request: extension, pulldown, diamond pushups; the bot crossed
@@ -139,11 +138,11 @@ def test_valid_swap_applies_and_undo_restores(env: dict[str, Any]) -> None:
     assert env["audit"][-1]["category"] == "bingo.member_correction"
     assert env["audit"][-1]["context"]["result"] == "applied"
 
-    back = _undo(anchor)
+    back = _undo()
     assert back.status == "applied", back.message
     assert _crossed(env) == {3}
     assert env["audit"][-1]["category"] == "bingo.member_correction_undone"
-    assert _undo(anchor).status == "no_change"
+    assert _undo().status == "no_change"
 
 
 def test_invalid_claim_changes_nothing(env: dict[str, Any]) -> None:
@@ -172,17 +171,18 @@ def test_add_missed_square(env: dict[str, Any]) -> None:
     assert _crossed(env) == {3, 9}
 
 
-def test_unrequested_squares_are_not_added(env: dict[str, Any]) -> None:
+def test_regrade_also_crosses_squares_the_bot_missed(env: dict[str, Any]) -> None:
     anchor = _checkin(env, ago=timedelta(hours=1), msg="m1")
     _script(env, BingoMatchResult(
         activities=["curls"],
         matches=[BingoMatch(cell_key="arms:9", activity_indices=[0], confidence=1, reason="x")],
     ))
-    assert _run(env, anchor).status in ("rejected", "no_change")
-    assert _crossed(env) == set()
+    assert _run(env, anchor, "you missed one").status == "applied"
+    assert _crossed(env) == {9}
 
 
-def test_evidence_window_is_12_hours_before_the_checkin(env: dict[str, Any]) -> None:
+def test_regrade_sees_every_checkin_in_the_challenge(env: dict[str, Any]) -> None:
+    """No time window: a check-in from two weeks ago is evidence, and its squares can move."""
     old = _checkin(env, ago=timedelta(days=14), msg="old", caption="bicep curls")
     earlier = _checkin(env, ago=timedelta(hours=7), msg="earlier", caption="pulldowns")
     anchor = _checkin(env, ago=timedelta(hours=1), msg="anchor", caption="extensions")
@@ -193,7 +193,7 @@ def test_evidence_window_is_12_hours_before_the_checkin(env: dict[str, Any]) -> 
         matches=[
             BingoMatch(cell_key="arms:1", activity_indices=[3], confidence=1, reason="old"),
             BingoMatch(cell_key="arms:3", activity_indices=[2], confidence=1, reason="d"),
-            BingoMatch(cell_key="arms:7", activity_indices=[0, 1, 2, 3], confidence=1,
+            BingoMatch(cell_key="arms:7", activity_indices=[0, 1, 2], confidence=1,
                        reason="combo", member_requested=True),
         ],
         claims=[MemberClaim(cell_key="arms:7", accepted=True, reason="ok")],
@@ -201,12 +201,58 @@ def test_evidence_window_is_12_hours_before_the_checkin(env: dict[str, Any]) -> 
     ))
     out = _run(env, anchor)
     call = env["calls"][-1]
-    assert call["images"] == 2, "the 2-week-old check-in's image must not be evidence"
-    assert {sq["cell_key"] for sq in call["credited_squares"]} == {"arms:3"}
-    assert "bicep curls" not in (call["caption"] or "")
+    assert call["images"] == 3
+    assert {sq["cell_key"] for sq in call["credited_squares"]} == {"arms:1", "arms:3"}
+    assert "bicep curls" in (call["caption"] or "")
     assert out.status == "applied"
-    # The old check-in's square is untouched even though the model named it.
-    assert _crossed(env) == {1, 7}
+    # arms:3 gave its diamond pushups to the requested combo; arms:1 was released.
+    assert _crossed(env) == {7}
+
+
+def test_regrade_without_a_linked_checkin_uses_the_newest(env: dict[str, Any]) -> None:
+    older = _checkin(env, ago=timedelta(days=2), msg="older")
+    newest = _checkin(env, ago=timedelta(hours=1), msg="newest")
+    _script(env, BingoMatchResult(
+        activities=["curls"],
+        matches=[BingoMatch(cell_key="arms:9", activity_indices=[0], confidence=1,
+                            reason="curls", member_requested=True)],
+        claims=[MemberClaim(cell_key="arms:9", accepted=True, reason="ok")],
+    ))
+    out = _run(env, None, "you didn't count my curls")
+    assert out.status == "applied"
+    assert env["calls"][-1]["images"] == 2
+    rows = store.crossings_for_submissions([older, newest])
+    assert [(r["cell_index"], r["submission_id"]) for r in rows] == [(9, newest)]
+    assert _undo().status == "applied" and _crossed(env) == set()
+
+
+def test_reposted_image_is_sent_once_but_keeps_its_squares(env: dict[str, Any]) -> None:
+    original = _checkin(env, ago=timedelta(days=1), msg="orig", image_hash="same")
+    _cross(env, 3, original)
+    repost = _checkin(env, ago=timedelta(minutes=1), msg="repost",
+                      caption="these are single arm", image_hash="same")
+    _script(env, _swap_result())
+    out = _run(env, repost, "these are single arm")
+    call = env["calls"][-1]
+    assert call["images"] == 1, "the same screenshot must not be shown to the model twice"
+    assert {sq["cell_key"] for sq in call["credited_squares"]} == {"arms:3"}
+    assert out.status == "applied" and _crossed(env) == {7}
+
+
+def test_someone_elses_checkin_is_refused(env: dict[str, Any]) -> None:
+    sid = dao.insert_submission(
+        guild_id=GUILD, event_id=env["event_id"], discord_user_id="someone-else",
+        message_id="x1", channel_id="c1", posted_at=NOW.isoformat(), image_path="x.png",
+        raw_text=None, extracted_stats={"bingo": True}, status="approved",
+    )
+    out = _run(env, sid)
+    assert out.status == "refused" and "isn't one of yours" in out.message
+
+
+def test_no_screenshots_yet_is_refused(env: dict[str, Any]) -> None:
+    out = _run(env, None, "count my squat")
+    assert out.status == "refused"
+    assert not env["calls"]
 
 
 def test_owner_set_squares_are_never_removed(env: dict[str, Any]) -> None:

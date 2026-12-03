@@ -7,6 +7,7 @@ read through ``runtime_config`` scoped by ``message.guild.id``.
 """
 
 import asyncio
+import hashlib
 import io
 import json
 import logging
@@ -29,6 +30,7 @@ from fcb.agents import router, vision, voice
 from fcb.agents.chat_effects import ChatEffects, ProposedChange
 from fcb.agents.vision import WorkoutStats
 from fcb.bingo import card_image as bingo_card
+from fcb.bingo import correction
 from fcb.bingo import matching as bingo_matching
 from fcb.bingo import scoring as bingo_scoring
 from fcb.bingo import store as bingo_store
@@ -383,6 +385,76 @@ def _bingo_claim_note(result: Any, open_by_key: dict[str, dict[str, Any]]) -> st
             "tell me why."
         )
     return "".join(lines)
+
+
+def _read_stored_bytes(rel_path: str) -> bytes | None:
+    """Raw bytes of a saved screenshot (repo-relative path), or None if it's gone."""
+    path = config.REPO_ROOT / rel_path
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+def _classify_image_matches(
+    author_id: str,
+    saved: list[dict[str, Any]],
+    matches: list[dict[str, Any]],
+    read_bytes: Callable[[str], bytes | None],
+) -> tuple[list[tuple[int, dict[str, Any]]], bool, list[tuple[int, dict[str, Any]]]]:
+    """Sort a bingo post's images by what they match (see ``dao.find_image_matches``).
+
+    Returns ``(blocked, repost, near)``:
+    - ``blocked``: images that are byte-for-byte copies of another member's approved
+      screenshot, as ``(image index, match)``.
+    - ``repost``: True if any image matches one of the author's own earlier screenshots.
+    - ``near``: images whose fingerprint matches another member's screenshot but whose
+      file differs (often just a similar-looking app screen); these are allowed.
+    """
+    blocked: list[tuple[int, dict[str, Any]]] = []
+    near: list[tuple[int, dict[str, Any]]] = []
+    repost = False
+    for i, image in enumerate(saved):
+        same = [m for m in matches if m["hash"] == image["hash"]]
+        if any(str(m["discord_user_id"]) == author_id for m in same):
+            repost = True
+            continue
+        others = [m for m in same if m.get("status") == "approved"]
+        if not others:
+            continue
+        digest = hashlib.sha256(image["bytes"]).digest()
+        copy = next(
+            (
+                m
+                for m in others
+                if (data := read_bytes(str(m["image_path"]))) is not None
+                and hashlib.sha256(data).digest() == digest
+            ),
+            None,
+        )
+        if copy is not None:
+            blocked.append((i, copy))
+        else:
+            near.append((i, others[0]))
+    return blocked, repost, near
+
+
+def _submission_link(row: dict[str, Any]) -> str:
+    """Discord link to a submission's message, or its dashboard page as a fallback."""
+    if row.get("guild_id") and row.get("channel_id") and row.get("message_id"):
+        message_id = str(row["message_id"]).split("_", 1)[0]
+        return f"https://discord.com/channels/{row['guild_id']}/{row['channel_id']}/{message_id}"
+    return f"{config.FCB_PUBLIC_BASE_URL}/submissions/{row['submission_id']}"
+
+
+def _new_patterns(board_before: dict[str, Any], board_after: dict[str, Any]) -> list[str]:
+    """Cards whose pattern bonus went up between two board states, as display text."""
+    before_bonus = {c["card_key"]: c.get("bonus", 0) for c in board_before["cards"]}
+    return [
+        f"{c['label']}: {bingo_scoring.PATTERN_LABELS[c['pattern']]} (+{c.get('bonus', 0)})"
+        for c in board_after["cards"]
+        if c["pattern"] and c.get("bonus", 0) > before_bonus.get(c["card_key"], 0)
+    ]
 
 
 def _format_bingo_leaderboard(event_name: str, rows: list[dict[str, Any]]) -> str:
@@ -2567,12 +2639,7 @@ class FCBClient(discord.Client):
     @staticmethod
     def _bingo_crossed_lead(board_before: dict, board_after: dict, crossed: list[dict]) -> str:
         """Describe newly crossed squares and any pattern bonus they unlocked."""
-        before_bonus = {c["card_key"]: c.get("bonus", 0) for c in board_before["cards"]}
-        new_patterns = [
-            f"{c['label']}: {bingo_scoring.PATTERN_LABELS[c['pattern']]} (+{c.get('bonus', 0)})"
-            for c in board_after["cards"]
-            if c["pattern"] and c.get("bonus", 0) > before_bonus.get(c["card_key"], 0)
-        ]
+        new_patterns = _new_patterns(board_before, board_after)
         crossed_desc = "; ".join(
             f"{bingo_scoring.CARD_LABELS[sq['card_key']]} \u2014 {sq['task']}" for sq in crossed
         )
@@ -2581,6 +2648,166 @@ class FCBClient(discord.Client):
             lead += "\n\U0001f389 **BINGO!** " + "; ".join(new_patterns)
         return lead
 
+    async def _route_bingo_images(
+        self,
+        guild_id: str,
+        message: discord.Message,
+        saved: list[dict[str, Any]],
+        event: dict[str, Any],
+        author_id: str,
+    ) -> None:
+        """Apply the relaxed bingo duplicate rules, then handle the check-in."""
+        matches = await asyncio.to_thread(dao.find_image_matches, [s["hash"] for s in saved])
+        blocked, repost, near = _classify_image_matches(
+            author_id, saved, matches, _read_stored_bytes
+        )
+        if blocked:
+            lines = [
+                f"image {i + 1} is a copy of a screenshot already posted in "
+                f"[#{m['submission_id']}]({_submission_link(m)})"
+                for i, m in blocked
+            ]
+            logger.info(f"copied screenshot rejected for message {message.id}: {lines}")
+            await asyncio.to_thread(
+                dao.record_event,
+                level="INFO",
+                category="submission.duplicate_rejected",
+                message=(
+                    f"rejected copied images from {message.author.display_name}: "
+                    f"{'; '.join(lines)}"
+                ),
+                actor=author_id,
+                guild_id=guild_id,
+                context={
+                    "message_id": str(message.id),
+                    "duplicate_of": {saved[i]["hash"]: m["submission_id"] for i, m in blocked},
+                },
+            )
+            await message.reply(
+                f"<@{author_id}> " + "\n".join(lines)
+                + "\n-# Post a screenshot of your own workout and I\u2019ll count it."
+            )
+            return
+        if near:
+            await asyncio.to_thread(
+                dao.record_event,
+                level="INFO",
+                category="submission.near_duplicate",
+                message=(
+                    f"{message.author.display_name} posted image(s) that look like another "
+                    "member's screenshot; allowed: "
+                    + "; ".join(f"image {i + 1} ~ #{m['submission_id']}" for i, m in near)
+                ),
+                actor=author_id,
+                guild_id=guild_id,
+                context={
+                    "message_id": str(message.id),
+                    "looks_like": {str(i + 1): m["submission_id"] for i, m in near},
+                },
+            )
+        await self._process_bingo_checkin(
+            guild_id, message, saved, event, author_id, repost=repost
+        )
+
+    async def _record_bingo_submission(
+        self,
+        guild_id: str,
+        message: discord.Message,
+        saved: list[dict[str, Any]],
+        event_id: int,
+        author_id: str,
+        *,
+        stats: dict[str, Any],
+        status: str,
+    ) -> int:
+        """Store one bingo check-in with its images and event link; return its id."""
+        submission_id = await asyncio.to_thread(
+            dao.insert_submission,
+            guild_id=guild_id,
+            event_id=event_id,
+            discord_user_id=author_id,
+            message_id=str(message.id),
+            channel_id=str(message.channel.id),
+            posted_at=message.created_at.isoformat(),
+            image_path=saved[0]["path"],
+            raw_text=message.content or None,
+            extracted_stats=stats,
+            status=status,
+        )
+        await asyncio.to_thread(
+            dao.insert_submission_images,
+            submission_id=submission_id,
+            images=[(s["path"], s["hash"]) for s in saved],
+        )
+        await asyncio.to_thread(
+            dao.link_submission_to_event,
+            submission_id=submission_id,
+            event_id=event_id,
+            is_primary=True,
+        )
+        return int(submission_id)
+
+    async def _run_bingo_regrade(
+        self,
+        guild_id: str,
+        message: discord.Message,
+        event: dict[str, Any],
+        author_id: str,
+        submission_id: int,
+        board_before: dict[str, Any],
+    ) -> None:
+        """Regrade the member's check-ins for this post (a repost, or a check-in that
+        crossed nothing but came with a note) and reply with the result."""
+        event_name = event.get("name") or "Fitness Bingo"
+        display_name = message.author.display_name
+        words = (message.content or "").strip()
+        if self.user is not None:
+            words = re.sub(rf"<@!?{self.user.id}>", "", words).strip()
+        async with message.channel.typing():
+            outcome = await asyncio.to_thread(
+                correction.correct_checkin,
+                guild_id=guild_id,
+                user_id=author_id,
+                anchor_submission_id=submission_id,
+                member_message=words or "(reposted these screenshots to have them re-checked)",
+                interpretation="",
+            )
+        if outcome.status == "error":
+            await message.reply(f"<@{author_id}> {outcome.message}")
+            return
+        if outcome.status == "applied":
+            board_after = await asyncio.to_thread(
+                bingo_store.member_board_state, int(event["id"]), author_id, event_name
+            )
+            lead = "re-checked your screenshots and "
+            if outcome.added:
+                lead += (
+                    f"crossed off {len(outcome.added)} "
+                    f"square{'' if len(outcome.added) == 1 else 's'}! "
+                    + "; ".join(outcome.added)
+                )
+            if outcome.removed:
+                lead += ("\nMoved off: " if outcome.added else "moved off: ") + "; ".join(
+                    outcome.removed
+                )
+            patterns = _new_patterns(board_before, board_after)
+            if patterns:
+                lead += "\n\U0001f389 **BINGO!** " + "; ".join(patterns)
+            await self._send_bingo_card(
+                message, board_after, author_id, display_name, lead,
+                footer="\n-# Not what you wanted? Mention me and ask me to undo it.",
+            )
+            return
+        lead = (
+            f"I re-checked your screenshots but can\u2019t count that: {outcome.message}"
+            if outcome.status == "rejected"
+            else outcome.message
+        )
+        await self._send_bingo_card(
+            message, board_before, author_id, display_name, lead,
+            footer="\n-# Think I got it wrong? Mention me and tell me why.",
+        )
+
     async def _process_bingo_checkin(
         self,
         guild_id: str,
@@ -2588,12 +2815,17 @@ class FCBClient(discord.Client):
         saved: list[dict],
         event: dict,
         author_id: str,
+        repost: bool = False,
     ) -> None:
         """Match a check-in against the member's open bingo squares and cross them off.
 
         Bingo scores by board patterns, so this bypasses the summed-metric vision/router
         path. It still records one submission (with the image hashes) so duplicate
         detection and the dashboard evidence view keep working.
+
+        A ``repost`` (the member re-posting their own screenshot) is a regrade request,
+        and so is a check-in that crosses nothing but comes with a note: both re-check
+        everything the member posted, with this post's images first.
         """
         event_id = int(event["id"])
         event_name = event.get("name") or "Fitness Bingo"
@@ -2614,7 +2846,23 @@ class FCBClient(discord.Client):
             )
             return
 
+        if repost:
+            submission_id = await self._record_bingo_submission(
+                guild_id, message, saved, event_id, author_id,
+                stats={"bingo": True, "activities": [], "crossed": [], "repost": True},
+                status="rejected",
+            )
+            await self._run_bingo_regrade(
+                guild_id, message, event, author_id, submission_id, board_before
+            )
+            return
+
         caption = (message.content or "").strip() or None
+        # What the member wrote, without the bot mention: if the check-in crosses nothing
+        # and they said something, it's treated as a regrade request.
+        note = caption or ""
+        if self.user is not None:
+            note = re.sub(rf"<@!?{self.user.id}>", "", note).strip()
         downsized = [_downsize_image(s["bytes"], s["format"]) for s in saved]
         async with message.channel.typing():
             try:
@@ -2659,8 +2907,12 @@ class FCBClient(discord.Client):
         # Only ask when nothing matched (see _bingo_checkin_outcome). A question the model
         # wanted to ask on a check-in that earned squares is dropped, but kept in the
         # bingo.checkin log so an admin can still see which square might have been missed.
+        # Nothing crossed but the member said something: regrade instead of asking.
+        regrade = not chosen and bool(note)
         ask, status = _bingo_checkin_outcome(
-            result.needs_clarification, result.clarification_question, bool(chosen)
+            result.needs_clarification and not regrade,
+            result.clarification_question,
+            bool(chosen),
         )
         asking = ask is not None
         question = ask or ""
@@ -2669,17 +2921,9 @@ class FCBClient(discord.Client):
             if chosen and result.needs_clarification
             else None
         )
-        submission_id = await asyncio.to_thread(
-            dao.insert_submission,
-            guild_id=guild_id,
-            event_id=event_id,
-            discord_user_id=author_id,
-            message_id=str(message.id),
-            channel_id=str(message.channel.id),
-            posted_at=message.created_at.isoformat(),
-            image_path=saved[0]["path"],
-            raw_text=message.content or None,
-            extracted_stats={
+        submission_id = await self._record_bingo_submission(
+            guild_id, message, saved, event_id, author_id,
+            stats={
                 "bingo": True,
                 "activities": result.activities,
                 "crossed": [str(c.cell) for c in chosen],
@@ -2688,17 +2932,6 @@ class FCBClient(discord.Client):
                 "clarification_open": asking,
             },
             status=status,
-        )
-        await asyncio.to_thread(
-            dao.insert_submission_images,
-            submission_id=submission_id,
-            images=[(s["path"], s["hash"]) for s in saved],
-        )
-        await asyncio.to_thread(
-            dao.link_submission_to_event,
-            submission_id=submission_id,
-            event_id=event_id,
-            is_primary=True,
         )
 
         crossed: list[dict] = []
@@ -2748,6 +2981,11 @@ class FCBClient(discord.Client):
             lead = self._bingo_crossed_lead(board_before, board_after, crossed)
             await self._send_bingo_card(
                 message, board_after, author_id, display_name, lead, footer=claim_note
+            )
+            return
+        if regrade:
+            await self._run_bingo_regrade(
+                guild_id, message, event, author_id, submission_id, board_before
             )
             return
         if not asking:
@@ -3042,6 +3280,18 @@ class FCBClient(discord.Client):
         if not saved:
             return
 
+        # Bingo challenges score by board patterns, not summed metrics, so they take a
+        # dedicated path. A bingo square can't be crossed twice, so duplicates are relaxed
+        # there: reposting your own screenshot asks for a regrade, a near-match of someone
+        # else's screenshot is allowed (and logged), and only an exact copy of someone
+        # else's screenshot is turned away.
+        active_events = await asyncio.to_thread(dao.list_active_events, guild_id)
+        bingo_event_ids = await asyncio.to_thread(bingo_store.get_bingo_event_ids, guild_id)
+        bingo_active = [e for e in active_events if int(e["id"]) in bingo_event_ids]
+        if bingo_active:
+            await self._route_bingo_images(guild_id, message, saved, bingo_active[0], author_id)
+            return
+
         # Step 2 — duplicate check
         dup_map = await asyncio.to_thread(dao.find_duplicate_hashes, [s["hash"] for s in saved])
         if dup_map:
@@ -3097,7 +3347,6 @@ class FCBClient(discord.Client):
             return
 
         # Step 3 — no active events -> insert rejected placeholders, stay silent or riff
-        active_events = await asyncio.to_thread(dao.list_active_events, guild_id)
         if not active_events:
             for i, s in enumerate(saved):
                 suffix = f"_{i}" if len(saved) > 1 else ""
@@ -3145,15 +3394,6 @@ class FCBClient(discord.Client):
                     submission_id=0,
                     reason="no_event",
                 )
-            return
-
-        # Bingo challenges score by board patterns, not summed metrics, so they take a
-        # dedicated path: match the screenshots against the member's open squares and
-        # cross them off. If a bingo challenge is active, handle the batch here.
-        bingo_event_ids = await asyncio.to_thread(bingo_store.get_bingo_event_ids, guild_id)
-        bingo_active = [e for e in active_events if int(e["id"]) in bingo_event_ids]
-        if bingo_active:
-            await self._process_bingo_checkin(guild_id, message, saved, bingo_active[0], author_id)
             return
 
         primary_hint = active_events[0]

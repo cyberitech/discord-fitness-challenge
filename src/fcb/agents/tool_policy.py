@@ -6,13 +6,13 @@ independent layers so one mistake cannot hand a write tool to a member:
 1. Construction: ``build_chat_tools`` only builds owner tools for the owner's Discord id,
    and refuses to return any tool that the policy does not allow for the invoker
    (including tools missing from the policy). Self-service tools are bound at build time
-   to the invoker and to the check-in their message's reply chain leads to.
+   to the invoker, so they only ever reach the invoker's own check-ins and squares.
 2. Call time: ``ToolGate`` is a Strands hook that re-checks every tool call against the
    policy and the invoker's id and cancels anything not allowed.
 3. Execution: every owner tool re-checks the id it was bound to, and owner changes are
    only applied by ``owner.apply_change`` after the owner presses Confirm. Self-service
-   changes are re-checked by ``fcb.bingo.correction`` (the check-in must be the
-   invoker's own, the event must be running, and the screenshots must support it).
+   changes are re-checked by ``fcb.bingo.correction`` (only the invoker's own
+   check-ins, only while the event is running, judged against their screenshots).
 
 ``tests/test_tool_policy.py`` cross-checks the policy against the tool modules.
 """
@@ -35,8 +35,7 @@ logger = logging.getLogger(__name__)
 
 class Access(Enum):
     MEMBER = "member"  # anyone in the channel; read-only or channel-posting only
-    # anyone, but writes reach only the invoker's own squares on the check-in their
-    # reply chain leads to (fcb.agents.self_service)
+    # anyone, but writes reach only the invoker's own squares (fcb.agents.self_service)
     SELF = "self"
     OWNER = "owner"  # only config.FCB_OWNER_USER_ID
 
@@ -85,7 +84,7 @@ def build_chat_tools(
     """Build the tool list for one @-mention reply from ``invoker_id``.
 
     ``anchor_submission_id`` is the invoker's own check-in found from the message's reply
-    chain (None if there isn't one); the self-service tools are bound to it.
+    chain (None if there isn't one); a regrade looks at it first.
     """
     is_owner = owner.is_owner(invoker_id)
     tools = member_tools.build_member_tools(guild_id, effects, scope_to_guild=not is_owner)

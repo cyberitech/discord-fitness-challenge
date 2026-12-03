@@ -287,6 +287,31 @@ def get_submission_images(submission_id: int) -> list[dict[str, Any]]:
         conn.close()
 
 
+def find_image_matches(hashes: list[str]) -> list[dict[str, Any]]:
+    """Every stored image whose fingerprint equals one of ``hashes``, on any submission
+    and any status, with who posted it. Oldest first. Empty hashes never match."""
+    real_hashes = [h for h in hashes if h]
+    if not real_hashes:
+        return []
+    placeholders = ",".join("?" for _ in real_hashes)
+    conn = connect()
+    try:
+        rows = conn.execute(
+            f"""
+            SELECT si.image_hash AS hash, si.image_path, si.submission_id,
+                   s.discord_user_id, s.status, s.guild_id, s.channel_id, s.message_id
+              FROM submission_images si
+              JOIN submissions s ON s.id = si.submission_id
+             WHERE si.image_hash IN ({placeholders})
+             ORDER BY si.submission_id, si.position
+            """,
+            real_hashes,
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
 def find_duplicate_hashes(hashes: list[str]) -> dict[str, int]:
     """Look up which of the given hashes already exist on an APPROVED submission.
 
